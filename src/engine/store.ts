@@ -58,6 +58,10 @@ export interface ExamResult {
 export interface Progress {
   version: 1;
   startDate: string;
+  /** Exam day (YYYY-MM-DD). undefined: not asked yet; null: the learner chose not to set one. */
+  examDate?: string | null;
+  /** The plan day that falls on startDate. 1 unless the plan was re-fitted mid-way. */
+  planFromDay?: number;
   theme: "auto" | "light" | "dark";
   cards: Record<string, CardState>;
   attempts: Attempt[];
@@ -147,8 +151,8 @@ export async function loadProgress() {
 
 /** Erase all saved progress (cards, attempts, re-tests, exams). Keeps start date and theme. */
 export function resetProgress() {
-  const { startDate, theme } = state;
-  state = { ...fresh(), startDate, theme };
+  const { startDate, theme, examDate } = state;
+  state = { ...fresh(), startDate, theme, examDate };
   persist();
   emit();
 }
