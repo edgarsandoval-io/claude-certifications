@@ -7,7 +7,7 @@ import { PRINCIPLES } from "../content/principles";
 import { StonePath } from "../components/StonePath";
 import { Enso } from "../components/Enso";
 import { dayState, isPreview, resetProgress, update, useProgress } from "../engine/store";
-import { completedDays, currentDay, daysBehind, daysBetween, dueCards, dueRetries, misconceptions, objectiveMastery, MASTERY_COLOR, readiness, refitPlan, schedule, todayISO } from "../engine/learning";
+import { currentDay, dateOfDay, dueCards, dueRetries, misconceptions, objectiveMastery, MASTERY_COLOR, readiness } from "../engine/learning";
 import { navigate } from "../router";
 
 export function Home() {
@@ -16,15 +16,11 @@ export function Home() {
   const plan = PLAN[today - 1];
   const ds = dayState(p, today);
   const blocksDone = Object.keys(ds.blocks).length;
-  const completed = completedDays(p);
-  const dates = schedule(p);
-  const todayIso = todayISO();
-  const behind = daysBehind(p);
-  const sessionsToday = dates.filter((d, i) => d === todayIso && !completed.has(i + 1)).length;
-  // Done with everything scheduled so far: point at the next session and its date.
-  const next = completed.has(today) && today < TOTAL_DAYS ? today + 1 : null;
-  const sessionsLeft = TOTAL_DAYS - completed.size;
-  const daysLeft = p.examDate ? Math.max(0, daysBetween(todayIso, p.examDate)) : null;
+  const completed = new Set(Object.entries(p.days).filter(([, d]) => d.blocks.exit).map(([k]) => Number(k)));
+  for (const e of p.exams) {
+    const m = /^(?:checkpoint|mock)-(\d+)/.exec(e.id);
+    if (m) completed.add(Number(m[1]));
+  }
   const due = dueCards(p, Object.keys(p.cards)).length + dueRetries(p).length;
   const mis = misconceptions(p).length;
   const principleAtts = p.attempts.filter((a) => a.principleOk !== undefined);
@@ -35,14 +31,11 @@ export function Home() {
   useEffect(() => {
     fetch("/api/health").then((r) => r.json()).then(setHealth).catch(() => setHealth(null));
   }, []);
-  const fmt = (iso: string, long = true) =>
-    new Date(iso + "T12:00:00").toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
-  const dateLabel = fmt(todayIso);
+  const dateLabel = new Date(dateOfDay(p, today) + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const begin = () => navigate(plan.kind === "study" || DAYS[today] ? `/day/${today}` : `/exam/${today}`);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
-      {p.examDate === undefined && !isPreview() && <ExamDateCard />}
       <section className="card hero fade-in">
         <div>
           <span className="eyebrow">
@@ -50,28 +43,6 @@ export function Home() {
           </span>
           <h1 style={{ margin: "10px 0 10px" }}>{plan.title}</h1>
           <p className="muted" style={{ maxWidth: 560 }}>{plan.focus}</p>
-          <p className="small muted" style={{ margin: "0 0 4px" }}>
-            {p.examDate && daysLeft !== null && (
-              <>
-                Exam {fmt(p.examDate, false)} · {daysLeft} {daysLeft === 1 ? "day" : "days"} left · {sessionsLeft} {sessionsLeft === 1 ? "session" : "sessions"} to go
-                {sessionsLeft > daysLeft && <b> · some days hold two sessions (≈ 90 min)</b>}
-              </>
-            )}
-            {sessionsToday > 1 && <> · {sessionsToday} sessions today</>}
-            {behind > 0 && (
-              <>
-                {p.examDate ? " · " : ""}
-                <b style={{ color: "var(--warn)" }}>{behind} {behind === 1 ? "session" : "sessions"} behind</b>{" "}
-                <button className="btn ghost sm" onClick={() => refitPlan()}>Re-plan from today</button>
-              </>
-            )}
-            {next && behind === 0 && (
-              <>
-                {" "}Done for today. Next: Day {next}, {fmt(dates[next - 1], false)}.{" "}
-                <button className="btn ghost sm" onClick={() => navigate(PLAN[next - 1].kind === "mock" || !DAYS[next] ? `/exam/${next}` : `/day/${next}`)}>Start it early</button>
-              </>
-            )}
-          </p>
           <div className="row" style={{ margin: "14px 0 20px" }}>
             {plan.domains.slice(0, 4).map((d) => (
               <span key={d} className="chip">
@@ -174,40 +145,13 @@ export function Home() {
                 Reset progress
               </button>
             )}
-            <label className="row" style={{ gap: 6 }} title="Changing it re-fits the days you haven't finished between today and the exam">
-              exam
-              <input type="date" min={todayIso} value={p.examDate ?? ""} onChange={(e) => refitPlan(e.target.value || null)} />
-            </label>
-            <label className="row" style={{ gap: 6 }} title="The date of day 1">
+            <label className="row" style={{ gap: 6 }}>
               start
-              <input type="date" value={dates[0]} onChange={(e) => update((d) => { d.startDate = e.target.value; d.planFromDay = 1; })} />
+              <input type="date" value={p.startDate} onChange={(e) => update((d) => { d.startDate = e.target.value; })} />
             </label>
           </div>
         </section>
       </div>
     </div>
-  );
-}
-
-/** Asked once per path: the exam date the plan should end on. */
-function ExamDateCard() {
-  const [date, setDate] = useState("");
-  return (
-    <section className="card fade-in stack" style={{ gap: 10 }}>
-      <span className="eyebrow">When is your {TRACK.code} exam?</span>
-      <p className="muted small" style={{ margin: 0 }}>
-        The {TOTAL_DAYS} days of the plan will be spread from today to the day before your exam. With less time, some days
-        hold two sessions; with more, you get days off between sessions. You can change it later at the bottom of this page.
-      </p>
-      <div className="row">
-        <input type="date" min={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} />
-        <button className="btn primary sm" disabled={!date || date <= todayISO()} onClick={() => refitPlan(date)}>
-          Fit my plan
-        </button>
-        <button className="btn ghost sm" onClick={() => update((d) => { d.examDate = null; })}>
-          No date yet
-        </button>
-      </div>
-    </section>
   );
 }

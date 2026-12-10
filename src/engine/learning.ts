@@ -33,82 +33,11 @@ export function daysBetween(a: string, b: string) {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
 }
 
-// ── Schedule ──────────────────────────────────────────
-/** Plan days you have finished: the exit ticket is done, or the day's checkpoint or mock was taken. */
-export function completedDays(p: Progress): Set<number> {
-  const done = new Set(Object.entries(p.days).filter(([, d]) => d.blocks.exit).map(([k]) => Number(k)));
-  for (const e of p.exams) {
-    const m = /^(?:checkpoint|mock)-(\d+)/.exec(e.id);
-    if (m) done.add(Number(m[1]));
-  }
-  return done;
-}
-
-/** The first plan day not finished yet (the last day when every day is finished). */
-export function firstOpenDay(p: Progress) {
-  const done = completedDays(p);
-  for (let d = 1; d <= TOTAL_DAYS; d++) if (!done.has(d)) return d;
-  return TOTAL_DAYS;
-}
-
-const planFrom = (p: Progress) => Math.min(TOTAL_DAYS, Math.max(1, p.planFromDay ?? 1));
-
-/**
- * The calendar date of every plan day (index 0 = day 1).
- * Without an exam date: one plan day per calendar day from startDate.
- * With one: the plan days from planFromDay on are spread evenly from startDate to the day before the exam,
- * so the last day (the final mock or the rest day) lands right before it. Short on time, some dates get two
- * sessions; long on time, some dates get none.
- */
-export function schedule(p: Progress): string[] {
-  const from = planFrom(p);
-  const left = TOTAL_DAYS - from + 1;
-  const span = p.examDate ? daysBetween(p.startDate, p.examDate) : 0; // usable days: startDate … exam − 1
-  return Array.from({ length: TOTAL_DAYS }, (_, i) => {
-    const k = i + 1 - from;
-    if (k < 0 || !p.examDate) return addDays(p.startDate, k);
-    if (span <= 1) return p.startDate;
-    const offset = left === 1 ? span - 1 : Math.round((k * (span - 1)) / (left - 1));
-    return addDays(p.startDate, offset);
-  });
-}
-export const dateOfDay = (p: Progress, day: number) => schedule(p)[day - 1];
-
-/**
- * Which plan day is "today": the first unfinished day scheduled for today or earlier (so you catch up in
- * order); when those are all done, the last day scheduled for today or earlier.
- */
+/** Which plan day is "today" (1-based, clamped to the plan's length). */
 export function currentDay(p: Progress) {
-  const dates = schedule(p);
-  const today = todayISO();
-  const done = completedDays(p);
-  let last = planFrom(p);
-  for (let d = 1; d <= TOTAL_DAYS; d++) {
-    if (dates[d - 1] > today) break;
-    if (!done.has(d)) return d;
-    last = d;
-  }
-  return last;
+  return Math.min(TOTAL_DAYS, Math.max(1, daysBetween(p.startDate, todayISO()) + 1));
 }
-
-/** Unfinished days whose date has already passed (today's sessions don't count). */
-export function daysBehind(p: Progress) {
-  const dates = schedule(p);
-  const today = todayISO();
-  const done = completedDays(p);
-  let n = 0;
-  for (let d = 1; d <= TOTAL_DAYS; d++) if (dates[d - 1] < today && !done.has(d)) n++;
-  return n;
-}
-
-/** Fit the unfinished part of the plan between today and the exam (or one day each from today, without one). */
-export function refitPlan(examDate?: string | null) {
-  update((d) => {
-    if (examDate !== undefined) d.examDate = examDate;
-    d.startDate = todayISO();
-    d.planFromDay = firstOpenDay(d);
-  });
-}
+export const dateOfDay = (p: Progress, day: number) => addDays(p.startDate, day - 1);
 
 // ── Flashcards ────────────────────────────────────────
 export type Grade = "again" | "hard" | "good" | "easy";
