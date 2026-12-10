@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Kōan: a local, zen study app for the Claude Certified Developer and Architect – Foundations exams",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "concurrently -k -n server,web -c gray,magenta \"tsx watch --clear-screen=false server/index.ts\" \"vite\"",
     "build": "tsc -b && vite build",
