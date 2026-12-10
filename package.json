@@ -1,0 +1,42 @@
+{
+  "name": "koan",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Kōan: a local, zen study app for the Claude Certified Developer and Architect – Foundations exams",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c gray,magenta \"tsx watch --clear-screen=false server/index.ts\" \"vite\"",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "lab": "tsx"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.333",
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/view": "^6.44.2",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@hono/node-server": "^2.1.11",
+    "@uiw/react-codemirror": "^4.25.13",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "MIT"
+}

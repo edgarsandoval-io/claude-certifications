@@ -1,0 +1,78 @@
+/*
+ * Kōan design tokens.
+ * Washi (light): warm paper, sumi ink, one clay accent. Night ink (dark): the same, inverted.
+ * Each exam domain keeps one quiet hue everywhere it appears — color = meaning, never decoration.
+ */
+:root {
+  --bg: #f3eee4;
+  --bg-deep: #ebe4d6;
+  --surface: #fbf8f2;
+  --surface-2: #f6f1e7;
+  --ink: #23201c;
+  --ink-2: #4a443c;
+  --muted: #7a7266;
+  --line: #e0d6c6;
+  --line-strong: #cbbfa9;
+  --accent: #b4532a;
+  --accent-ink: #8f3f1d;
+  --accent-soft: #f2dccd;
+  --good: #4f7d5c;
+  --good-soft: #dde9dc;
+  --warn: #b0822e;
+  --warn-soft: #f1e5c8;
+  --bad: #a8473e;
+  --bad-soft: #f3d9d4;
+  --water: #d9e2e0;
+
+  --d1: #6f8a6a; /* moss — agents */
+  --d2: #557a99; /* slate — integration */
+  --d3: #8a6c9e; /* wisteria — claude code */
+  --d4: #b08a3e; /* ochre — evals */
+  --d5: #3f8781; /* celadon — models & cost */
+  --d6: #b06a55; /* persimmon — prompt & context */
+  --d7: #8f4f57; /* lacquer — security */
+  --d8: #6b7d3f; /* bamboo — tools & mcp */
+
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --shadow: 0 1px 2px rgba(60, 45, 25, 0.06), 0 8px 24px -12px rgba(60, 45, 25, 0.18);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --measure: 68ch;
+}
+
+[data-theme="dark"] {
+  --bg: #161412;
+  --bg-deep: #110f0e;
+  --surface: #1f1c19;
+  --surface-2: #26221e;
+  --ink: #ece6db;
+  --ink-2: #cfc6b8;
+  --muted: #9c9385;
+  --line: #34302a;
+  --line-strong: #4a443b;
+  --accent: #dc7c51;
+  --accent-ink: #f0a47f;
+  --accent-soft: #3a261c;
+  --good: #7fb08b;
+  --good-soft: #1f2c22;
+  --warn: #d9ab55;
+  --warn-soft: #30281a;
+  --bad: #d77b70;
+  --bad-soft: #351e1b;
+  --water: #1e2625;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+
+  --d1: #93b08d;
+  --d2: #82a6c4;
+  --d3: #b597c7;
+  --d4: #d4ae62;
+  --d5: #6db3ac;
+  --d6: #d8917c;
+  --d7: #c27c84;
+  --d8: #a2b36b;
+}

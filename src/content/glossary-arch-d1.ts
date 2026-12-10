@@ -1,0 +1,160 @@
+import type { GlossaryEntry } from "../components/terms";
+
+/** Architect path, Domain 1 (days 1–5): terms the shared glossary does not cover. */
+export const GLOSSARY: GlossaryEntry[] = [
+  {
+    term: "Agentic loop",
+    def: "The cycle an agent runs: send the conversation to Claude, read `stop_reason`, run the tools Claude asked for, append the results, repeat. It ends when Claude answers without asking for a tool.",
+    example: "`tool_use` → run `lookup_order`, append the result, call again. `end_turn` → show the answer.",
+  },
+  {
+    term: "Model-driven",
+    aliases: ["model-driven decision-making", "model-driven decisions"],
+    def: "The model chooses the next action from what it has seen so far, including the latest tool result. Your code runs the tools; it does not pick them.",
+    versus: "A **pre-configured decision tree** fixes the tool order in code before the conversation starts.",
+  },
+  {
+    term: "Pre-configured decision tree",
+    aliases: ["decision tree", "decision trees", "pre-configured tool sequence", "tool sequence"],
+    def: "Control flow written in advance by the developer: which tool runs first, which next, and on which condition. Predictable, but it cannot react to a result it was not written for.",
+    example: "Code that always calls `get_customer`, then `lookup_order`, then `process_refund`, whatever the customer asked.",
+  },
+  {
+    term: "Iteration cap",
+    aliases: ["arbitrary iteration cap", "iteration caps"],
+    def: "A fixed maximum number of loop rounds. Useful as a backstop against runaway loops. As the main way a loop decides it is finished, it cuts long tasks off mid-work.",
+    example: "\"Stop after 6 rounds\" ends a 9-step investigation at step 6 and returns whatever text exists.",
+  },
+  {
+    term: "Hub-and-spoke",
+    aliases: ["hub-and-spoke architecture", "hub and spoke", "coordinator–subagent", "coordinator-subagent"],
+    def: "A multi-agent layout with one coordinator in the center. Every subagent talks only to the coordinator, which routes information, handles errors and decides who works next.",
+    example: "The search subagent returns results to the coordinator; the coordinator passes them to the synthesis subagent.",
+    diagram: "orchestrator",
+  },
+  {
+    term: "Partition the scope",
+    aliases: ["partitioning", "partitioned scope", "scope partitioning"],
+    def: "Giving each subagent a different slice of the topic (a subtopic or a type of source), so that together they cover it and no two return the same material.",
+    example: "One subagent takes academic papers, one takes news, one takes industry reports.",
+  },
+  {
+    term: "Iterative refinement loop",
+    aliases: ["iterative refinement", "refinement loop"],
+    def: "The coordinator reads the synthesized draft, lists what is missing, sends targeted follow-up queries to the search and analysis subagents, and runs synthesis again — until coverage is sufficient.",
+    example: "Draft lacks anything on costs → new search \"remote work office cost savings\" → synthesize again.",
+  },
+  {
+    term: "Task tool",
+    aliases: ["task"],
+    def: "The tool a coordinator calls to start a subagent. The Architect exam guide calls it `Task` and requires `\"Task\"` in the coordinator's `allowedTools`. Current Agent SDK releases name the same tool `Agent`.",
+    example: "One response with three `Task` calls starts three subagents in parallel.",
+  },
+  {
+    term: "AgentDefinition",
+    def: "The Agent SDK configuration of one subagent type, passed in the `agents` option: a description (when to use it), a system prompt (its role) and the tools it may use.",
+    example: "`agents: { synthesizer: { description: \"Combines findings…\", prompt: \"You are…\", tools: [] } }`",
+  },
+  {
+    term: "Parallel spawning",
+    aliases: ["parallel subagents"],
+    def: "Starting several subagents at once. It happens when the coordinator puts several `Task` calls in a single response; calls spread over separate turns run one after another.",
+  },
+  {
+    term: "Isolated context",
+    def: "A subagent starts with its own empty conversation. It sees its system prompt and the prompt written for it — not the coordinator's history, and not what other subagents found.",
+    example: "\"Summarize the findings above\" fails: for the subagent there is no \"above\".",
+  },
+  {
+    term: "Structured format",
+    aliases: ["structured data format", "structured data formats", "structured record", "structured records"],
+    def: "Passing findings as records with separate fields for the content (claim, evidence) and for the metadata (source URL, document name, page number), so each claim keeps its source.",
+    example: "`{ claim: \"…rose 12%\", source: \"report-q3.pdf\", page: 12 }`",
+    versus: "A prose paragraph merges claims and loses which came from where.",
+  },
+  {
+    term: "Goals and quality criteria",
+    aliases: ["goals + criteria", "quality criteria"],
+    def: "A delegation prompt that says what the subagent should achieve and what a good result looks like, leaving the steps to the subagent.",
+    example: "\"Find measured effects since 2020; prefer primary sources; flag conflicting figures.\"",
+    versus: "A step-by-step procedure is followed literally, even when a better path appears.",
+  },
+  {
+    term: "Prompt-based guidance",
+    aliases: ["prompt guidance", "prompt instructions"],
+    def: "Steering the model with instructions or examples in the prompt. It usually works, but compliance is probabilistic: there is a non-zero rate at which the model does something else.",
+    versus: "**Programmatic enforcement** puts the rule in code, where it holds every time.",
+  },
+  {
+    term: "Programmatic prerequisite",
+    aliases: ["programmatic prerequisites", "prerequisite gate", "prerequisite gates", "prerequisite"],
+    def: "Code that blocks a tool call until a required earlier step has completed.",
+    example: "`process_refund` is refused until `get_customer` has returned a verified customer ID.",
+  },
+  {
+    term: "Multi-concern request",
+    aliases: ["multi-concern", "multi-concern message", "multi-concern requests"],
+    def: "One customer message that contains several separate issues. The pattern: split it into items, investigate each (in parallel, with the same customer context), then give one combined resolution.",
+    example: "\"I was charged twice, my other order arrived damaged, and I need to change my email.\"",
+  },
+  {
+    term: "Structured handoff summary",
+    aliases: ["handoff summary", "structured handoff", "structured handoff summaries"],
+    def: "What an agent passes to a human when it escalates: customer ID, root cause, refund amount and recommended action. The human cannot see the transcript, so the summary must stand on its own.",
+    example: "`{ customer_id: \"C-702\", root_cause: \"desk arrived cracked\", refund_amount: 800, recommended_action: \"approve full refund\" }`",
+    versus: "A **handoff** note for a fresh session is written for another agent; this one is written for a person.",
+  },
+  {
+    term: "Data normalization",
+    aliases: ["normalize", "normalization", "normalizing"],
+    def: "Converting values that mean the same thing but arrive in different formats into one format, in code, before the model reads them.",
+    example: "`1764547200` and `2026-12-01T00:00:00Z` both become `2026-12-01`; status `3` becomes `\"delivered\"`.",
+  },
+  {
+    term: "Dynamic decomposition",
+    aliases: ["adaptive decomposition", "dynamic adaptive decomposition", "adaptive plan", "adaptive plans", "adaptive investigation plan"],
+    def: "Breaking a task into subtasks as you go: each step's findings decide what the next subtasks are. Fits open-ended work where the path is not known in advance.",
+    versus: "**Prompt chaining** fixes the steps before starting.",
+  },
+  {
+    term: "Per-file pass",
+    aliases: ["per-file local analysis"],
+    def: "A review step that looks at exactly one file and reports problems that can be proven from that file alone.",
+  },
+  {
+    term: "Cross-file integration pass",
+    aliases: ["cross-file pass", "integration passes"],
+    def: "A review step that runs after the per-file passes and looks only at how files interact: changed signatures, mismatched assumptions, data that changes meaning between modules.",
+    example: "One file returns cents, another prints the value as dollars: neither is wrong alone.",
+  },
+  {
+    term: "Named session resumption",
+    aliases: ["named session", "named sessions", "--resume <session-name>", "session name"],
+    def: "Continuing one specific earlier conversation by its name, with its full history restored.",
+    example: "`claude --resume payments-audit`",
+  },
+  {
+    term: "fork_session",
+    aliases: ["forksession", "forksession: true", "--fork-session", "session fork", "fork the session"],
+    def: "Creates a new session that starts from a copy of an existing session's history and then goes its own way. The original is left unchanged. Used to explore alternative approaches from one shared analysis.",
+    example: "TypeScript SDK: `{ resume: sessionId, forkSession: true }`. CLI: `claude --resume <id> --fork-session`.",
+    versus: "**Resume** continues the same session instead of branching it.",
+  },
+  {
+    term: "Stale tool results",
+    aliases: ["stale tool result", "stale results", "stale"],
+    def: "Tool output saved in a session's history that no longer matches reality, because the file or data changed after the agent read it. The resumed agent still treats it as current.",
+    example: "The session read `timeout = 30` yesterday; the file says 90 today; the agent still answers 30.",
+  },
+  {
+    term: "Targeted re-analysis",
+    aliases: ["inform it"],
+    def: "Telling a resumed session exactly which files changed, so it re-reads only those and keeps the rest of its earlier analysis.",
+    example: "\"`auth/token.ts` and `auth/session.ts` changed since you read them.\"",
+  },
+  {
+    term: "New session with a structured summary",
+    aliases: ["structured summary", "injected summary", "fresh session with a summary"],
+    def: "Starting over in an empty session whose first prompt is a compact summary of the earlier work: what was established, what was decided, what is still open. Preferred when most earlier tool results are stale.",
+  },
+];

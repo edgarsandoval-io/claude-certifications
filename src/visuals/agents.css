@@ -1,0 +1,32 @@
+/* Domain 1 figures (agents.tsx). */
+.visual svg.ag-brief { max-width: 540px; margin: 0 auto; }
+.ag-try { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ag-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 0.92rem; color: var(--ink-2); margin: 4px 0 0; }
+.ag-facts dt { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 4px; }
+.ag-facts dd { margin: 0; line-height: 1.5; }
+.ag-quote { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); }
+.ag-good { color: var(--good); }
+.ag-bad { color: var(--bad); }
+.ag-verdict { font-size: 0.93rem; color: var(--ink); line-height: 1.5; margin-top: 4px; }
+.ag-note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+
+.ag-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
+.ag-row { display: contents; }
+.ag-head { padding: 0 4px 4px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ag-head b { font-size: 0.92rem; color: var(--ink); font-weight: 600; }
+.ag-head span { font-size: 0.74rem; color: var(--muted); }
+.ag-layer { padding: 4px 4px; display: flex; flex-direction: column; justify-content: center; }
+.ag-layer b { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.ag-layer span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+.ag-cell { padding: 6px 12px; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; min-height: 42px; }
+.ag-cell b { font-size: 0.88rem; font-weight: 600; }
+.ag-cell span { font-size: 0.74rem; line-height: 1.35; color: var(--ink-2); }
+.ag-cell.you { background: var(--surface); border: 1.5px dashed var(--ink-2); border-radius: 3px; }
+.ag-cell.you b { color: var(--ink); }
+.ag-cell.anthropic { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.ag-cell.anthropic b { color: var(--accent-ink); }
+@media (max-width: 560px) {
+  .ag-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ag-layer { grid-column: 1 / -1; padding-bottom: 0; }
+  .ag-head:first-child { display: none; }
+}

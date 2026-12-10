@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules
+dist
+*.tsbuildinfo
+
+# Secrets: your API key lives only here
+.env
+.env.*
+!.env.example
+
+# Personal study progress (one JSON file per path)
+data/
+
+# Lab runner scratch files
+labs/.runs
+labs/.sandbox
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

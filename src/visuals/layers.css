@@ -1,0 +1,24 @@
+.layer-chip { display: inline-flex; align-items: center; font-size: 0.7rem; letter-spacing: 0.04em; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; cursor: help; text-transform: none; }
+.layer-chip.l-messages-api { border-color: var(--d2); color: var(--d2); }
+.layer-chip.l-agent-sdk { border-color: var(--accent); color: var(--accent-ink); }
+.layer-chip.l-claude-code { border-color: var(--d3); color: var(--d3); }
+.layer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
+
+.lm-stack { display: grid; gap: 2px; }
+.lm-layer { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 10px 14px 12px; }
+.lm-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.lm-head b { font-family: var(--font-display); font-weight: 500; font-size: 1.08rem; color: var(--ink); }
+.lm-head > span:not(.lm-n):not(.layer-chip) { font-size: 0.78rem; color: var(--muted); margin-right: auto; }
+.lm-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--line-strong); color: var(--muted); }
+.lm-flow { font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; margin-top: 6px; }
+.lm-flow i { font-style: normal; color: var(--muted); margin: 0 2px; }
+.lm-up { text-align: center; font-size: 0.74rem; color: var(--muted); padding: 2px 0; }
+.lm-runners { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.lm-runner { border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.lm-runner.you { border: 1.5px dashed var(--ink-2); background: transparent; border-radius: 3px; }
+.lm-runner b { font-size: 0.9rem; color: var(--ink); }
+.lm-runner > span { font-size: 0.78rem; color: var(--ink-2); line-height: 1.4; }
+.lm-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.lm-test { font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--r-md) var(--r-md) 0; }
+.lm-test b { color: var(--ink); }
+@media (max-width: 620px) { .lm-runners { grid-template-columns: 1fr; } }

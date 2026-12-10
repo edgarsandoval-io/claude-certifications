@@ -1,0 +1,51 @@
+/* Day 14 & 15 figures (src/visuals/quality.tsx). Tokens only — no hard-coded colours. */
+.ql-note { font-size: 0.93rem; color: var(--ink); line-height: 1.5; margin: 10px 0 0; }
+.ql-note b { font-weight: 600; }
+.ql-note.bad { border-left: 3px solid var(--bad); padding-left: 10px; }
+.ql-note.good { border-left: 3px solid var(--good); padding-left: 10px; }
+.ql-note.muted { color: var(--muted); font-size: 0.86rem; }
+.ql-try { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ql-try > .visual-title { margin-bottom: 10px; }
+.ql-sub { font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); margin: 0 0 4px; }
+.ql-sub span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 0.86rem; }
+.ql-case { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 12px 14px 8px; }
+.ql-case + .ql-case { margin-top: 10px; }
+.ql-case .ql-note { margin: 4px 0 6px; font-size: 0.88rem; color: var(--ink-2); }
+
+.ql-scroll { overflow-x: auto; }
+.ql-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.ql-table th { text-align: left; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 560; padding: 6px 8px; border-bottom: 1px solid var(--line-strong); vertical-align: bottom; }
+.ql-table th small { display: block; text-transform: none; letter-spacing: 0; font-size: 0.76rem; font-weight: 400; margin-top: 2px; }
+.ql-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; line-height: 1.4; }
+.ql-table td.k { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.ql-table td code, .ql-note code { font-size: 0.8rem; }
+.ql-table td.miss { background: var(--bad-soft); color: var(--bad); font-weight: 600; white-space: nowrap; }
+.ql-table td.hit { white-space: nowrap; }
+.ql-table tr.sum td { border-bottom: 0; border-top: 1px solid var(--line-strong); color: var(--ink); font-weight: 600; padding-top: 9px; }
+.ql-table tr.sum td small { display: block; font-weight: 400; font-size: 0.8rem; }
+.ql-table tr.sum td.low small { color: var(--bad); }
+.ql-table tr.sum td.high small { color: var(--good); }
+.ql-table td.yes { color: var(--good); font-weight: 600; }
+.ql-table td.no { color: var(--bad); font-weight: 600; }
+.ql-table td small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+
+.ql-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+.ql-stat { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 10px 14px; }
+.ql-stat .n { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; color: var(--ink); }
+.ql-stat.bad .n { color: var(--bad); }
+.ql-stat .l { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ql-stat p { font-size: 0.86rem; color: var(--ink-2); margin: 2px 0 0; line-height: 1.4; }
+
+.ql-verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+.ql-verdicts > div { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 10px 14px; font-size: 0.88rem; color: var(--ink-2); line-height: 1.45; }
+.ql-verdicts b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+.ql-ask { font-size: 0.9rem; color: var(--ink); flex-basis: 100%; }
+.ql-fixed { min-height: 4.5em; }
+.ql-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ql-tab { text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); transition: border-color 0.2s, box-shadow 0.2s; }
+.ql-tab:hover { border-color: var(--line-strong); }
+.ql-tab.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ql-tab strong { display: block; font-weight: 600; font-size: 0.92rem; }
+.ql-tab span { display: block; font-size: 0.82rem; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+@media (max-width: 560px) { .ql-tabs { grid-template-columns: 1fr; } }
+.ql-tight td { white-space: nowrap; }
