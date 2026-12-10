@@ -17,7 +17,7 @@ About 45 minutes a day. Content is in English. Labs are real TypeScript programs
 
 ## Requirements
 
-- Node.js 22.12 or later
+- Node.js 22.12 or later and [pnpm](https://pnpm.io/installation)
 - An Anthropic API key, only for the labs. Everything else works without one.
 
 ## Getting started
@@ -25,9 +25,9 @@ About 45 minutes a day. Content is in English. Labs are real TypeScript programs
 ```bash
 git clone https://github.com/edgarsandoval-io/claude-certifications.git koan
 cd koan
-npm install
+pnpm install
 cp .env.example .env    # then paste your ANTHROPIC_API_KEY into .env
-npm run dev
+pnpm dev
 ```
 
 Open **http://127.0.0.1:5173**. Switch between the Developer and Architect paths from the home page.
@@ -70,11 +70,11 @@ src/content/arch/   the same for the Architect path
 src/engine/         spaced repetition, re-tests, mastery per objective, progress store
 src/visuals/        figures used in Learn
 src/components/     UI blocks (Recall, Reason, Lab, …)
-labs/               runnable labs; also from a terminal: npx tsx labs/<lab>.ts
+labs/               runnable labs; also from a terminal: pnpm tsx labs/<lab>.ts
 server/             local server: saves progress and runs labs (127.0.0.1 only)
 ```
 
-`npm run typecheck` checks the content and code. Question ids and option order are stable on purpose: saved progress
+`pnpm typecheck` checks the content and code. Question ids and option order are stable on purpose: saved progress
 refers to them, so don't reorder or renumber questions.
 
 ## License
