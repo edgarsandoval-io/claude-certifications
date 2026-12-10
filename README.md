@@ -17,7 +17,9 @@ About 45 minutes a day. Content is in English. Labs are real TypeScript programs
 
 ## Requirements
 
-- Node.js 22.12 or later and [pnpm](https://pnpm.io/installation)
+- Node.js 26 LTS (`.nvmrc` pins 26.15.0; 22.12 or later also works) and [pnpm](https://pnpm.io/installation) 12.
+  With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in the project folder. pnpm reads `packageManager` in
+  `package.json` and switches itself to the pinned version.
 - An Anthropic API key, only for the labs. Everything else works without one.
 
 ## Getting started
@@ -25,6 +27,7 @@ About 45 minutes a day. Content is in English. Labs are real TypeScript programs
 ```bash
 git clone https://github.com/edgarsandoval-io/claude-certifications.git koan
 cd koan
+nvm install             # optional: uses the Node version in .nvmrc
 pnpm install
 cp .env.example .env    # then paste your ANTHROPIC_API_KEY into .env
 pnpm dev
