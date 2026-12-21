@@ -63,6 +63,7 @@ body.fullpage .track-switch { display: none; }
 .scenario-box summary::-webkit-details-marker { display: none; }
 .scenario-box summary .muted { font-weight: 400; margin-left: 8px; font-size: 0.82rem; }
 .scenario-box p { margin: 8px 0 2px; color: var(--ink-2); }
+.scenario-box.case-box { margin-top: 6px; border-left-color: var(--ink-2); }
 .nav { display: flex; gap: 4px; align-items: center; }
 .nav a, .nav button { text-decoration: none; color: var(--ink-2); padding: 6px 12px; border-radius: 999px; border: 0; background: transparent; cursor: pointer; font-size: 0.92rem; }
 .nav a:hover, .nav button:hover { background: var(--surface-2); }
