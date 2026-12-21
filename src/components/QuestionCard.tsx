@@ -92,7 +92,7 @@ export function QuestionCard({
           </span>
         )}
       </div>
-      {q.scenario !== undefined && <ScenarioBox id={q.scenario} />}
+      {q.scenario !== undefined && <ScenarioBox id={q.scenario} caseId={q.case} />}
       <div className="q-stem">
         <Rich text={q.stem} />
       </div>

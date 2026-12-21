@@ -71,7 +71,7 @@ export function ExamDay({ day }: { day: number }) {
       )}
       <p className="muted small" style={{ textAlign: "center" }}>
         {isArch
-          ? "Same shape as the real exam: 60 items in 120 minutes, built from 4 scenarios drawn from a bank of 6, some items asking for two answers, scaled pass score 720/1000. Aim to clear ~80% here to leave margin."
+          ? "Same shape as the real exam: 60 items in 120 minutes, built from 4 scenarios drawn from a bank of 6. Each scenario ends with a case: a longer situation with four questions. Some items ask for two answers. Scaled pass score 720/1000. Aim to clear ~85% here to leave margin."
           : "Same shape as the real exam: 70 items in 120 minutes (60 scored + 10 unscored, not identified), some asking for two answers, scaled pass score 720/1000. Aim to clear ~80% here to leave margin."}
       </p>
     </div>
@@ -173,7 +173,7 @@ function ExamRunner({ spec, onExit }: { spec: ExamSpec; onExit: () => void }) {
             {flags.has(q.id) ? "⚑ Flagged" : "⚐ Flag for review"}
           </button>
         </div>
-        {q.scenario !== undefined && <ScenarioBox id={q.scenario} position={scenarioPosition(q.scenario)} />}
+        {q.scenario !== undefined && <ScenarioBox id={q.scenario} position={scenarioPosition(q.scenario)} caseId={q.case} />}
         <div className="q-stem">
           <Rich text={q.stem} />
         </div>
@@ -258,7 +258,7 @@ function ExamReview({ spec, answers, onExit }: { spec: ExamSpec; answers: Record
             <span className="dot" style={{ background: domainById(domainOf(q.objective)).hue }} />
             {q.objective}
           </span>
-          {q.scenario !== undefined && <ScenarioBox id={q.scenario} open={false} />}
+          {q.scenario !== undefined && <ScenarioBox id={q.scenario} open={false} caseId={q.case} />}
           <p className="q-stem">
             <Inline text={q.stem} />
           </p>

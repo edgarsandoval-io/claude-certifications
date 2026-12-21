@@ -82,8 +82,19 @@ export interface Question {
   principle: PrincipleId;
   /** Architect path only: which of the six exam scenarios frames this item (see arch/scenarios.ts). */
   scenario?: number;
+  /**
+   * Architect path only: id of a case in the scenario's bank file (its `cases` export). A case is a
+   * longer situation that several consecutive questions share, as on the real exam.
+   */
+  case?: string;
   /** The one-line takeaway shown after answering. */
   lesson: string;
+}
+
+/** A longer situation shared by a run of questions inside one scenario. */
+export interface ExamCase {
+  title: string;
+  text: Prose;
 }
 
 export interface Lab {

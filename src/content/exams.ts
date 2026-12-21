@@ -74,15 +74,22 @@ export const paceMinutes = (n: number) => Math.round((n * EXAM_MINUTES) / EXAM_I
 
 /**
  * Architect forms. The real exam shows 4 of the 6 scenarios, 60 items in 120 minutes. Each scenario
- * has 30 bank questions, split in two halves of 15; every scenario appears in two of the three
- * forms, with a different half each time, so no question repeats across mocks.
+ * has 30 bank questions: 22 that stand alone and two cases of 4 linked questions. A half is 11
+ * stand-alone questions plus one whole case, so a case is never split. Every scenario appears in
+ * two of the three forms, with a different half each time, so no question repeats across mocks.
  */
 const ARCH_FORMS: Record<number, [scenario: number, half: 0 | 1][]> = {
   23: [[1, 0], [2, 0], [5, 0], [6, 0]],
   24: [[1, 1], [3, 0], [4, 0], [5, 1]],
   25: [[2, 1], [3, 1], [4, 1], [6, 1]],
 };
-const scenarioHalf = (scenario: number, half: 0 | 1) => MOCK_BANK.filter((q) => q.scenario === scenario).filter((_, i) => i % 2 === half);
+function scenarioHalf(scenario: number, half: 0 | 1) {
+  const all = MOCK_BANK.filter((q) => q.scenario === scenario);
+  const alone = all.filter((q) => !q.case).filter((_, i) => i % 2 === half);
+  const caseIds = [...new Set(all.flatMap((q) => (q.case ? [q.case] : [])))];
+  const linked = all.filter((q) => q.case && caseIds.indexOf(q.case) % 2 === half);
+  return [...alone, ...linked];
+}
 function archExamsForDay(day: number): ExamSpec[] {
   if (CHECKPOINT_BANK[day]) {
     const qs = [...CHECKPOINT_BANK[day]].sort((a, b) => (a.scenario ?? 0) - (b.scenario ?? 0));
