@@ -12,7 +12,7 @@ export const archDay15: DayContent = {
       visual: "shape-vs-guarantee",
       body: [
         "The Architect guide names one route as the most reliable for structured output: define a tool whose `input_schema` is the **JSON Schema** of the data you want, and read the result from the `tool_use` block. You never run this tool. Its arguments *are* the extraction.",
-        "In code: define `extract_invoice` with the fields as its input parameters, send the document, find the block with `type: \"tool_use\"` in the response, and take its `input` object. With a strict schema that object always parses and always has the declared shape, so malformed JSON, missing brackets and prose prefaces are gone.",
+        "In code: define `extract_invoice` with the fields as its input parameters, send the document, find the block with `type: \"tool_use\"` in the response, and take its `input` object. With `strict: true` on the tool definition (strict mode), that object always parses and always has the declared shape, so malformed JSON, missing brackets and prose prefaces are gone.",
         "The platform today also has `output_config.format` for a JSON answer (Developer Day 13); the Architect guide keys tool use with a schema, so that is the route to recognize in its questions.",
         "What the schema cannot see is meaning. The guide's two examples: line items that don't add up to the total, and a value placed in the wrong field (the shipping address in `billing_address`). Both are perfectly valid JSON. These are **semantic errors**, and catching them is code's job after the extraction (Day 16).",
       ],

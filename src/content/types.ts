@@ -77,6 +77,7 @@ export interface Question {
   /**
    * The key. One id for a single-answer item. An array for a multiple-response item
    * ("Select TWO"): those items have five options and are scored all-or-nothing, like the real exam.
+   * Developer path only: guide v1.2 of the Architect exam has single-answer items only.
    */
   correct: Option["id"] | Option["id"][];
   principle: PrincipleId;

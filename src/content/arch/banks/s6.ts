@@ -6,7 +6,7 @@ import type { ExamCase, Question } from "../../types";
  * Domain 4 ×17 (4.3 ×5, 4.4 ×5, 4.2 ×3, 4.5 ×2, 4.1 ×1, 4.6 ×1), Domain 5 ×11 (5.5 ×4, 5.1 ×2, 5.2 ×2,
  * 5.6 ×2, 5.3 ×1), Domain 2 ×2 (2.3, tool_choice). A mock half takes the stand-alone questions at
  * even or odd index plus one whole case; both halves carry a similar objective mix.
- * Three multiple-response items: as6-03, as6-14, as6-23.
+ * All items are single-answer, the only format in guide v1.2.
  * Cases: s6-case-a (as6-ca-1 … 4: 4.4, 4.5, 5.3, 5.2) and s6-case-b (as6-cb-1 … 4: 5.2, 5.6, 4.3, 4.4).
  *
  * Guide vs platform, stated once here and in the items it touches: the guide's structured-output
@@ -35,15 +35,14 @@ export const mock: Question[] = [
     objective: "4.4",
     scenario: 6,
     principle: "match-error-class",
-    stem: "Yesterday's invoice run left five kinds of validation failure. The pipeline can retry an extraction with the validation error appended. Which failures is that retry likely to resolve?",
+    stem: "Yesterday's invoice run left four kinds of validation failure. The pipeline can retry an extraction with the validation error appended. Which failure is that retry likely to resolve?",
     options: [
-      { id: "A", text: "`invoice_date` came back as \"March 3rd, 2026\" where the validator requires an ISO 8601 date string.", why: "A format mismatch. The date is in the document; told the required format, the model can rewrite it." },
-      { id: "B", text: "`po_number` is null because the invoice says \"per the master agreement\", which was not supplied.", why: "The value exists only in an external document. No retry over this invoice can produce it.", trap: "wrong-error-class" },
-      { id: "C", text: "Line items came back as one array of descriptions and a separate array of amounts, not as objects.", why: "A structural output error. The information is all there; the error message tells the model how to arrange it." },
-      { id: "D", text: "`approver_title` is null because the signature page of the scanned invoice is missing from the file.", why: "The page is not in the input, so the information is absent however the request is phrased.", trap: "wrong-error-class" },
-      { id: "E", text: "`vendor_tax_id` is null because this vendor does not print a tax identifier anywhere on its invoices.", why: "Absent from the source. Retrying pressures the model toward inventing one.", trap: "wrong-error-class" },
+      { id: "A", text: "`po_number` is null because the invoice says \"per the master agreement\", which was not supplied.", why: "The value exists only in an external document. No retry over this invoice can produce it.", trap: "wrong-error-class" },
+      { id: "B", text: "`approver_title` is null because the signature page of the scanned invoice is missing from the file.", why: "The page is not in the input, so the information is absent however the request is phrased.", trap: "wrong-error-class" },
+      { id: "C", text: "`vendor_tax_id` is null because this vendor does not print a tax identifier anywhere on its invoices.", why: "Absent from the source. Retrying pressures the model toward inventing one.", trap: "wrong-error-class" },
+      { id: "D", text: "Line items came back as one array of descriptions and a separate array of amounts, not as objects.", why: "A structural output error. The information is all there; the error message tells the model how to arrange it." },
     ],
-    correct: ["A", "C"],
+    correct: "D",
     lesson: "Retries fix format and structure. They cannot fix information that is not in the document.",
   },
   {
@@ -156,15 +155,14 @@ export const mock: Question[] = [
     objective: "4.3",
     scenario: 6,
     principle: "detect-dont-hide",
-    stem: "After the invoice extractor moved to tool use with a strict JSON schema, parse errors dropped to zero. Two problems remain: `invoice_date`, a string field, arrives as \"03/04/2026\", \"4 March 2026\" or \"2026-03-04\" depending on the vendor; and on about 2% of invoices the extracted line items do not add up to the extracted total. Which changes address these problems?",
+    stem: "After the invoice extractor moved to tool use with a strict JSON schema, parse errors dropped to zero. Two problems remain: `invoice_date`, a string field, arrives as \"03/04/2026\", \"4 March 2026\" or \"2026-03-04\" depending on the vendor; and on about 2% of invoices the extracted line items do not add up to the extracted total. Which pair of changes addresses both?",
     options: [
-      { id: "A", text: "Declare the total as a required number in the schema, which makes the line items consistent with it.", why: "A schema fixes types and presence. It does not relate one field's value to another's.", trap: "plausible-myth" },
-      { id: "B", text: "Add format normalization rules to the prompt, such as writing every date as an ISO 8601 string.", why: "The schema says \"string\"; the prompt has to say which form. Normalization rules sit alongside the strict schema." },
-      { id: "C", text: "Switch `tool_choice` to `auto`, so that the model can explain a discrepancy in text when it sees one.", why: "Makes the structured record optional in order to obtain prose nobody parses.", trap: "wrong-layer" },
-      { id: "D", text: "Add a check in code that sums the line items and compares the result with the extracted total.", why: "Schema-compliant output can still be semantically wrong. Values that do not sum are caught by validation, not by the schema." },
-      { id: "E", text: "Make the total field optional, so that the model can omit it on invoices where the sums do not match.", why: "Removes the evidence of the mismatch along with a value downstream systems need.", trap: "rarer-not-fixed" },
+      { id: "A", text: "State in the prompt that dates are written as ISO 8601, and make the total a required number in the schema.", why: "The date rule is right. A schema fixes types and presence; it does not relate one field's value to another's.", trap: "plausible-myth" },
+      { id: "B", text: "State in the prompt that dates are written as ISO 8601, and compare the sum of the items with the total in code.", why: "The schema says \"string\", and the prompt says which form. Values that do not add up are a semantic error, which a check in code catches and a schema cannot." },
+      { id: "C", text: "Change the date field to an integer in the schema, and compare the sum of the items with the total in code.", why: "The check is right. An integer can be 3042026 or 20260304: the type still doesn't say which order to use.", trap: "plausible-myth" },
+      { id: "D", text: "Change the date field to an integer in the schema, and ask the model to double-check its own arithmetic.", why: "Neither half works. An integer still doesn't say which order the digits follow, and the mismatches that the model overlooks still pass unnoticed.", trap: "plausible-myth" },
     ],
-    correct: ["B", "D"],
+    correct: "B",
     lesson: "A strict schema ends syntax errors only. Formats need rules in the prompt; sums need a check in code.",
   },
   {
@@ -262,15 +260,14 @@ export const mock: Question[] = [
     objective: "5.5",
     scenario: 6,
     principle: "measure-first",
-    stem: "Remittance advices are auto-accepted when the model's single confidence score for the document is at least 0.9, a cut-off agreed in a meeting. An audit of 1,000 auto-accepted documents found 64 with an error; in 51 of them the only wrong field was `bank_reference`. Nobody can say what accuracy the 0.9 cut-off was meant to deliver. Which changes address these findings?",
+    stem: "Remittance advices are auto-accepted when the model's single confidence score for the document is at least 0.9, a cut-off agreed in a meeting. An audit of 1,000 auto-accepted documents found 64 with an error; in 51 of them the only wrong field was `bank_reference`. Nobody can say what accuracy the 0.9 cut-off was meant to deliver. Which change addresses these findings?",
     options: [
-      { id: "A", text: "Raise the cut-off to 0.95, on the grounds that a higher number will let fewer errors through.", why: "Another figure chosen by feel, applied to a score that still hides which field is at risk.", trap: "rarer-not-fixed" },
-      { id: "B", text: "Have the model add a sentence to each document that explains why it gave the score it gave.", why: "A confident misreading comes with a confident explanation. Nothing is measured.", trap: "wrong-layer" },
-      { id: "C", text: "Have the model report a confidence score for each field instead of one score for the document.", why: "One score per document averages a risky field with the safe ones. Field-level scores show that the risk sits in `bank_reference`." },
-      { id: "D", text: "Double the audit sample to 2,000 documents, so that errors in accepted documents are found sooner.", why: "Measures the same leak more precisely. Which documents are accepted, and on what evidence, does not change.", trap: "wrong-layer" },
-      { id: "E", text: "Set the review thresholds from a labeled validation set, by measuring accuracy at each score level.", why: "Calibration gives a threshold a measured meaning: the accuracy observed above it on documents whose answers are known." },
+      { id: "A", text: "Keep one score per document, and set its cut-off from the accuracy measured on a labeled validation set.", why: "The calibration is right. One score per document still averages the risky field with the safe ones, so `bank_reference` stays hidden.", trap: "underbuilt" },
+      { id: "B", text: "Ask for a score per field, and raise the cut-off from 0.9 to 0.95 for each one of the fields.", why: "Field-level scores are right. The new cut-off is another figure chosen by feel, with no accuracy behind it.", trap: "rarer-not-fixed" },
+      { id: "C", text: "Ask for a score per field, and set each cut-off from the accuracy measured on a labeled validation set.", why: "Field-level scores show that the risk sits in `bank_reference`. Calibration gives each threshold a meaning: the accuracy observed above it on known answers." },
+      { id: "D", text: "Keep one score per document, and have the model add a sentence that explains why it gave that score.", why: "A confident misreading comes with a confident explanation. Nothing is measured.", trap: "wrong-layer" },
     ],
-    correct: ["C", "E"],
+    correct: "C",
     lesson: "Score confidence per field, and calibrate each threshold on labeled data. A cut-off picked by feel means nothing.",
   },
   {
@@ -499,9 +496,8 @@ export const cases: Record<string, ExamCase> = {
 };
 
 /**
- * Day-22 checkpoint: Domain 5 ×10 (5.1 ×2, 5.2 ×2, 5.3 ×2, 5.4 ×2, 5.5, 5.6) and review ×6
+ * Day-22 checkpoint: Domain 5 ×12 (5.1 ×3, 5.2 ×2, 5.3 ×2, 5.4 ×2, 5.5, 5.6 ×2) and review ×6
  * (1.1, 1.3, 1.5, 2.1, 2.2, 4.5), framed in scenarios 1, 3 and 6.
- * Two multiple-response items: ac22-03, ac22-06.
  */
 export const checkpoint: Record<number, Question[]> = {
   22: [
@@ -543,13 +539,12 @@ export const checkpoint: Record<number, Question[]> = {
       stem: "A week of handoffs is being reviewed to refine the escalation criteria in the system prompt. In which of these cases was escalating to a human the right action?",
       options: [
         { id: "A", text: "A warranty claim that took nine tool calls and 25 minutes, every step of it covered by the written policy.", why: "Length and effort do not make a case one for humans when policy covers each step.", trap: "overbuilt" },
-        { id: "B", text: "A sentiment score that turned strongly negative while the agent was arranging a reshipment the policy allows.", why: "Sentiment is an unreliable proxy. The customer had not asked for a person, and the agent could resolve the issue.", trap: "wrong-layer" },
-        { id: "C", text: "A customer upset about a billing error was offered an immediate fix, and answered that they wanted a human agent.", why: "Offering to resolve a simple issue is right. Once the customer states that they prefer a person, that preference is honored." },
+        { id: "B", text: "A refund that the payment system rejected on three different attempts, with no further step for the agent to try.", why: "Inability to make meaningful progress is an escalation trigger. Repeating failed attempts only delays the customer." },
+        { id: "C", text: "A sentiment score that turned strongly negative while the agent was arranging a reshipment the policy allows.", why: "Sentiment is an unreliable proxy. The customer had not asked for a person, and the agent could resolve the issue.", trap: "wrong-layer" },
         { id: "D", text: "A return inside the window with the receipt on file, on which the agent rated its own confidence at 55%.", why: "Self-reported confidence does not track whether a case needs a person, and policy covered this one.", trap: "plausible-myth" },
-        { id: "E", text: "A refund that the payment system rejected on three different attempts, with no further step for the agent to try.", why: "Inability to make meaningful progress is an escalation trigger. Repeating failed attempts only delays the customer." },
       ],
-      correct: ["C", "E"],
-      lesson: "Escalate when the customer insists on a person or when the agent cannot make progress; not on sentiment, confidence or effort.",
+      correct: "B",
+      lesson: "Escalate when the agent cannot make progress; not on sentiment, self-rated confidence, or effort.",
     },
     {
       id: "ac22-04",
@@ -586,15 +581,14 @@ export const checkpoint: Record<number, Question[]> = {
       objective: "5.3",
       scenario: 3,
       principle: "match-error-class",
-      stem: "The document-analysis subagent is given nine PDFs. Two of them come back from the document store with a 503 error. Which behaviors make up the right handling of this failure?",
+      stem: "The document-analysis subagent is given nine PDFs. Two of them come back from the document store with a 503 error. What is the right handling of this failure?",
       options: [
-        { id: "A", text: "The subagent returns its analysis of the seven documents it could read, and presents that as the full result.", why: "Hides the failure. The coordinator and the reader believe all nine were analyzed.", trap: "underbuilt" },
-        { id: "B", text: "The subagent retries the two fetches itself; if they still fail it reports that, with the seven analyses.", why: "A transient failure gets local recovery first. What cannot be resolved is propagated with what was attempted and the partial results." },
-        { id: "C", text: "The subagent raises an exception that ends the research run, since the report would be incomplete.", why: "One failed source should not discard seven finished analyses and the rest of the pipeline.", trap: "wrong-error-class" },
-        { id: "D", text: "The subagent returns the status \"document analysis unavailable\" to the coordinator, with no further detail.", why: "A generic status hides which documents failed, what was tried and what succeeded.", trap: "underbuilt" },
-        { id: "E", text: "The final synthesis marks which findings are well supported and which topics have gaps from missing sources.", why: "Coverage annotations carry the gap through to the reader instead of presenting a partial picture as complete." },
+        { id: "A", text: "The subagent returns its seven analyses as the full result, and the synthesis is written from those.", why: "Hides the failure. The coordinator and the reader believe that all nine documents were analyzed.", trap: "underbuilt" },
+        { id: "B", text: "The subagent raises an exception that ends the run, since a report on seven documents is incomplete.", why: "One failed source should not discard seven finished analyses and the rest of the pipeline.", trap: "wrong-error-class" },
+        { id: "C", text: "The subagent returns its seven analyses with the status \"documents unavailable\", and synthesis says so.", why: "A generic status hides which documents failed, why, and whether anyone tried again. A 503 often clears within seconds.", trap: "underbuilt" },
+        { id: "D", text: "The subagent retries the two, then reports what still failed with its seven analyses; synthesis marks the gap.", why: "A transient failure gets local recovery first. What remains goes up with the partial results, and the coverage note carries it through to the reader." },
       ],
-      correct: ["B", "E"],
+      correct: "D",
       lesson: "Recover locally, propagate what you could not fix with partial results, and annotate the gaps in the output.",
     },
     {
@@ -626,6 +620,36 @@ export const checkpoint: Record<number, Question[]> = {
       ],
       correct: "A",
       lesson: "A manifest helps only if the coordinator injects the loaded state into the agents' prompts on resume.",
+    },
+    {
+      id: "ac22-17",
+      objective: "5.1",
+      scenario: 3,
+      principle: "preserve-behavior",
+      stem: "The web search subagent keeps the full text of every page it fetches. After 25 searches most of its context is text from the first ten, whose findings it has already written down with their sources. Later searches miss obvious leads, and at about 40 searches the history no longer fits. Which change is best?",
+      options: [
+        { id: "A", text: "Keep the latest results in full, and for older ones keep only the recorded findings with their sources.", why: "A sliding window over retrieved results: raw text leaves once its findings are extracted, and what synthesis needs stays, sources included." },
+        { id: "B", text: "Keep the latest results in full, and remove everything before them, including the recorded findings.", why: "The same window without the record. Findings from the first searches, and their sources, are gone before synthesis starts.", trap: "underbuilt" },
+        { id: "C", text: "Keep the earliest results in full, and stop adding new ones once the context budget has been used up.", why: "Protects the pages that are already processed, and shuts out the searches that still have something to add.", trap: "changes-behavior" },
+        { id: "D", text: "Rewrite all results so far, old and new, into one summary paragraph after every search that finishes.", why: "Each rewrite blurs figures and separates claims from their sources, and it repeats the work 40 times.", trap: "changes-behavior" },
+      ],
+      correct: "A",
+      lesson: "Retrieved text can leave the window once its findings and sources are recorded. The record must stay.",
+    },
+    {
+      id: "ac22-18",
+      objective: "5.6",
+      scenario: 3,
+      principle: "preserve-behavior",
+      stem: "A market report combines quarterly prices from five battery makers, the story of a strike that closed a plant, and the technical limits of three cell types. For a uniform look, the report subagent turns everything into bullet points. Readers say that they can't compare the prices, and that they can't follow how the strike led to the shortage. What should change?",
+      options: [
+        { id: "A", text: "Turn all three parts into tables, since a table makes any kind of content easy to scan and to compare.", why: "Fixes the prices. A strike told in table cells loses the links between its events, as it does in bullets.", trap: "changes-behavior" },
+        { id: "B", text: "Turn all three parts into flowing prose, since only full sentences can explain how things are connected.", why: "Fixes the strike. Twenty prices inside sentences are even harder to compare than twenty bullets.", trap: "changes-behavior" },
+        { id: "C", text: "Keep the bullet points, and add an opening summary that compares the prices and explains the strike.", why: "The summary helps with what it covers. A reader who needs the prices or the events in detail is back at the bullets.", trap: "rarer-not-fixed" },
+        { id: "D", text: "Show the prices as a table, the strike as prose and the technical limits as a structured list.", why: "Each kind of content keeps the form that carries its meaning: figures to compare, events to follow, properties to look up." },
+      ],
+      correct: "D",
+      lesson: "Render each content type in its own form: financial data as tables, news as prose, technical findings as structured lists.",
     },
     {
       id: "ac22-09",

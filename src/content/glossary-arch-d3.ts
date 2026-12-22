@@ -141,4 +141,32 @@ export const GLOSSARY: GlossaryEntry[] = [
     def: "The list of function calls that were active when an error happened. It names the file and line where the failure occurred.",
     example: "`TypeError: … at formatInvoice (src/billing/format.ts:88)`",
   },
+  {
+    term: "Enforced configuration",
+    aliases: ["enforced"],
+    def: "Settings that Claude Code applies itself, whatever the model decides: permission rules and hooks. Both are usually set in settings files.",
+    example: "`\"deny\": [\"Read(./.env)\"]` in `.claude/settings.json`",
+    versus: "CLAUDE.md is guidance: Claude reads it and tries to follow it, and nothing checks the result.",
+  },
+  {
+    term: "REVIEW.md",
+    aliases: ["review.md"],
+    def: "A file at the root of the repository with instructions for code review only: what to flag, how severe a finding is, and what to skip.",
+    example: "\"Skip lockfiles and `src/gen/`. Report at most five minor remarks.\"",
+    versus: "CLAUDE.md is loaded in every session, reviews included.",
+  },
+  {
+    term: "--append-system-prompt",
+    aliases: ["append-system-prompt"],
+    def: "A Claude Code flag that adds your text to the end of the default system prompt, for one run. The default guidance stays in place.",
+    example: "`claude -p --append-system-prompt \"Act as a security reviewer.\" \"Review this diff\"`",
+    versus: "`--system-prompt` replaces the default prompt, tool guidance included.",
+  },
+  {
+    term: "--system-prompt",
+    aliases: ["system prompt flag", "system prompt flags"],
+    def: "A Claude Code flag that replaces the whole default system prompt for one run. You then have to write everything the job still needs.",
+    example: "A pipeline step that sorts customer emails and does no coding.",
+    versus: "`--append-system-prompt` keeps the default prompt and adds to it.",
+  },
 ];
