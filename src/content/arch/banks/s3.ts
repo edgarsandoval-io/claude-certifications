@@ -2,7 +2,7 @@ import type { ExamCase, Question } from "../../types";
 
 /**
  * Scenario 3 · Multi-Agent Research System.
- * 30 questions (Domain 1 ×16, Domain 2 ×7, Domain 5 ×7): 22 stand-alone questions, then two cases
+ * 30 questions (Domain 1 ×15, Domain 2 ×7, Domain 5 ×8): 22 stand-alone questions, then two cases
  * of four linked questions each. The stand-alone questions are ordered so that those at even and
  * at odd positions have a similar objective mix; a mock half takes one of those sets plus one case.
  * None repeat the guide's sample questions.
@@ -20,7 +20,7 @@ export const cases: Record<string, ExamCase> = {
     title: "A rejected outlook report",
     text: [
       "A policy institute uses the system for quarterly reports. Reviewers rejected the report on \"decarbonizing heavy industry\": cement, chemicals and aluminium, about 60% of the sector's emissions, get one sentence. The run log shows four coordinator delegations (\"hydrogen in steelmaking\", \"electric arc furnaces\", \"scrap steel supply\", \"carbon pricing for heavy industry\"); a note from the search subagent, \"14 articles on cement and aluminium set aside: low relevance to the query\"; and synthesis receiving 212 findings, 6 of them mentioning cement, and flagging no gaps. No subagent reported errors.",
-      "The search subagent has three MCP tools from different vendors. `search_news` returns dates as Unix timestamps, `search_papers` as ISO 8601 strings, and `search_patents` as `DD/MM/YYYY` with a numeric status code (1 granted, 2 pending, 3 lapsed). One PostToolUse hook converts timestamps to ISO 8601; its matcher is `search_news`. The report dates a patent filed on 03/04/2021 to March 2021 and describes two lapsed patents as granted.",
+      "The search subagent has three MCP tools from different vendors. `search_news` returns dates as Unix timestamps, `search_papers` as ISO 8601 strings, and `search_patents` as `DD/MM/YYYY` with a numeric status code (1 granted, 2 pending, 3 lapsed). One PostToolUse hook converts timestamps to ISO 8601; it is registered for `search_news` only. The report dates a patent filed on 03/04/2021 to March 2021 and describes two lapsed patents as granted.",
       "For the query \"plasma-heated scrap furnaces\", `search_patents` answered `{ \"status\": \"ok\", \"matches\": [] }`. The subagent repeated the query four times and reported \"patent search failed\"; the report's coverage note says patent data was unavailable. The report also puts the extra cost of hydrogen-based steel at \"about 30%\", taken from one vendor-funded pilot at a single plant. Five independent cost studies agree on 45–60%.",
     ],
   },
@@ -60,17 +60,16 @@ export const mock: Question[] = [
   {
     id: "as3-03",
     objective: "1.3",
-    principle: "origin-layer",
     scenario: 3,
-    stem: "A new coordinator's first run ends after one turn. The trace shows `stop_reason: \"end_turn\"`, the text \"I will hand this to the web search agent.\", and no `tool_use` block. Its options contain `allowedTools: [\"Read\", \"Grep\"]` and an `agents` entry named `web-search`. Started by hand with the delegation text from the coordinator's prompt template, \"Do the search we discussed.\", the subagent replies: \"No research topic was provided.\" Which changes are needed?",
+    principle: "origin-layer",
+    stem: "A new coordinator's first run ends after one turn. The trace shows `stop_reason: \"end_turn\"`, the text \"I will hand this to the web search agent.\", and no `tool_use` block. Its options contain `allowedTools: [\"Read\", \"Grep\"]` and an `agents` entry named `web-search`. Started by hand with the delegation text from the coordinator's prompt template, \"Do the search we discussed.\", the subagent replies: \"No research topic was provided.\" What has to change?",
     options: [
-      { id: "A", text: "Add `\"Task\"` to the coordinator's `allowedTools`, so that it is able to spawn subagents.", why: "Subagents are spawned through the Task tool, and the coordinator can only use it if `allowedTools` includes it. (The guide's name is `Task`; current SDK releases call the tool `Agent`.)" },
-      { id: "B", text: "Write a fuller description for `web-search` in its definition, so that the coordinator selects it.", why: "The coordinator did select it: its text names the web search agent. It had no tool to spawn it with.", trap: "wrong-layer" },
-      { id: "C", text: "Fork the coordinator's session for each delegation, so that the subagent starts with its history.", why: "A fork branches a session to explore a divergent approach. A subagent gets its context from the prompt of the Task call, nowhere else.", trap: "plausible-myth" },
-      { id: "D", text: "Have each delegation prompt state the topic and the context, since nothing else reaches the subagent.", why: "\"The search we discussed\" refers to a conversation the subagent never saw. Its prompt is all it has." },
-      { id: "E", text: "Set `tool_choice: \"any\"` on the coordinator, so that it has to call a tool and can't answer in text.", why: "It would then be forced to call `Read` or `Grep`. The tool it needs is not among the ones it may use.", trap: "wrong-layer" },
+      { id: "A", text: "Add `\"Task\"` to the coordinator's `allowedTools`, and fork its session for each delegation so that the subagent has the history.", why: "The first half is right. A fork branches a session to explore another approach; a subagent gets its context only from its prompt.", trap: "plausible-myth" },
+      { id: "B", text: "Write a fuller description for `web-search` in its definition, and state the topic and the context in every delegation prompt.", why: "The prompt half is right. The coordinator did select the web search agent, as its text shows; it had no tool to spawn it with.", trap: "wrong-layer" },
+      { id: "C", text: "Set `tool_choice: \"any\"` on the coordinator so that it must act, and fork its session for each delegation so that the subagent has the history.", why: "Neither half works. The coordinator would be forced to call `Read` or `Grep`, and a fork branches a session; it does not brief a subagent.", trap: "plausible-myth" },
+      { id: "D", text: "Add `\"Task\"` to the coordinator's `allowedTools`, and state the topic and the context in every delegation prompt.", why: "Subagents are spawned through the Task tool, which must be allowed, and they see nothing but their prompt. (The guide calls the tool `Task` and requires it in `allowedTools`. Current SDK releases call it `Agent`.)" },
     ],
-    correct: ["A", "D"],
+    correct: "D",
     lesson: "To delegate, the coordinator needs the Task tool allowed and a prompt that carries the full context.",
   },
   {
@@ -284,20 +283,19 @@ export const mock: Question[] = [
     lesson: "Open-ended work: map first, prioritize, and let the plan adapt to what you find.",
   },
   {
-    id: "as3-28",
-    objective: "1.3",
-    principle: "origin-layer",
+    id: "as3-35",
+    objective: "5.1",
     scenario: 3,
-    stem: "The four subagent definitions have the descriptions \"Agent A\" to \"Agent D\", and all four share one tool list. The coordinator sends PDF analysis to the web search subagent in 20% of runs, and the document subagent sometimes runs web searches. Which changes to the definitions address this?",
+    principle: "origin-layer",
+    stem: "Every agent in the system is configured with the same six MCP servers, 84 tools in all. A first request to the synthesis subagent, before it has received a single finding, already uses 52,000 input tokens. The team has trimmed search results to their key fields and put a sliding window over the history; that figure did not move. Logs show that synthesis calls two of the 84 tools. What change addresses the 52,000 tokens most effectively?",
     options: [
-      { id: "A", text: "Give every subagent the coordinator's full conversation history at the start.", why: "More context for each subagent does nothing for which subagent is chosen or what it can call.", trap: "wrong-layer" },
-      { id: "B", text: "Write each description to say what the subagent handles and when it should be used.", why: "The coordinator picks a subagent from its description. \"Agent A\" gives it nothing to pick on." },
-      { id: "C", text: "Use one shared system prompt for all four subagents, so that they behave alike.", why: "Makes the specialists less distinct, which is the opposite of what is needed.", trap: "wrong-layer" },
-      { id: "D", text: "Restrict each definition's tools to the ones that the subagent's role requires.", why: "A document subagent without web search tools can't run web searches." },
-      { id: "E", text: "Raise the turn limit in each definition, so that a misrouted task can still be finished.", why: "Lets the wrong subagent work longer on a task that is not its own.", trap: "rarer-not-fixed" },
+      { id: "A", text: "Cut each of the 84 tool descriptions to a few words, so that all of the definitions take less room.", why: "Smaller, but the agent selects a tool from its description. Minimal descriptions trade tokens for misrouted calls, and 82 unused tools are still sent.", trap: "changes-behavior" },
+      { id: "B", text: "Narrow the sliding window further, so that the definitions have more of each request to themselves.", why: "The request has no history yet. Tool definitions sit outside the conversation, so no window over messages can touch them.", trap: "wrong-layer" },
+      { id: "C", text: "Move synthesis to a model with a larger context window, so that 52,000 tokens are a smaller share.", why: "The same definitions are sent and paid for on every request. A bigger window hides the waste.", trap: "rarer-not-fixed" },
+      { id: "D", text: "Give each subagent only the tools that its role needs, so that synthesis carries two definitions.", why: "Every loaded tool definition travels with every request, used or not. Scoping the tools to the role removes 82 definitions and makes selection more reliable too. (Current Agent SDK releases can load MCP tools on demand, which hides this cost. The guide's answer is still to scope the tools.)" },
     ],
-    correct: ["B", "D"],
-    lesson: "An AgentDefinition's description drives routing; its tool list keeps the subagent inside its role.",
+    correct: "D",
+    lesson: "Loaded tool definitions are sent with every request. Trimming the history can't shrink them; giving each agent fewer tools does.",
   },
   {
     id: "as3-32",
@@ -442,18 +440,17 @@ export const mock: Question[] = [
   {
     id: "as3-cb-2",
     objective: "1.5",
-    principle: "deterministic",
     scenario: 3,
     case: "s3-case-b",
-    stem: "The team has two engineers and does not control the vendors' MCP servers. Which changes make the dates and the patent statuses reliable for the agent with the least new infrastructure to run?",
+    principle: "deterministic",
+    stem: "The team has two engineers and does not control the vendors' MCP servers. Which change makes the dates and the patent statuses reliable for the agent with the least new infrastructure to run?",
     options: [
-      { id: "A", text: "Extend the hook to `search_patents` results, converting `DD/MM/YYYY` dates to ISO 8601 as well.", why: "The hook only matches `search_news`, so patent dates reach the model raw and 03/04 is read as March. Normalizing in the hook removes the guess." },
-      { id: "B", text: "Add a table to the search subagent's prompt that lists the date format each of the tools returns.", why: "The model would still convert each date itself, and get most of them right. A hook converts all of them.", trap: "ask-nicely" },
-      { id: "C", text: "Have the same hook replace the numeric status codes with the labels granted, pending or lapsed.", why: "A bare 3 has to be interpreted by the model; \"lapsed\" doesn't. PostToolUse normalization covers status codes as well as dates." },
-      { id: "D", text: "Build a proxy MCP server in front of the three vendor tools that returns one common schema.", why: "Would work, but it is a new service for two engineers to deploy and run. The hook that does this job already exists and needs two more rules.", trap: "overbuilt" },
-      { id: "E", text: "Have the synthesis subagent convert all dates to one format when it combines the findings.", why: "Too late: the search subagent has already read 03/04/2021 and written \"March 2021\" into its findings.", trap: "wrong-layer" },
+      { id: "A", text: "List each tool's date format and the meaning of the status codes in the search subagent's prompt.", why: "The model would still convert each date and decode each status itself, and get most of them right. A hook converts all of them.", trap: "ask-nicely" },
+      { id: "B", text: "Build a proxy MCP server in front of the three vendor tools that returns one common schema.", why: "Would work, but it is a new service for two engineers to deploy and run. The hook that does this job already exists and needs two more rules.", trap: "overbuilt" },
+      { id: "C", text: "Extend the existing hook to `search_patents`: dates to ISO 8601, and status codes to their labels.", why: "The hook only matches `search_news`, so 03/04 is read as March and a bare 3 has to be decoded by the model. Two more rules in code that already runs remove both guesses." },
+      { id: "D", text: "Have the synthesis subagent convert dates and status codes when it combines all of the findings.", why: "Too late: the search subagent has already read 03/04/2021 and written \"March 2021\" into its findings.", trap: "wrong-layer" },
     ],
-    correct: ["A", "C"],
+    correct: "C",
     lesson: "A PostToolUse hook normalizes every tool's formats before the model sees them, but only for the tools its matcher covers.",
   },
   {

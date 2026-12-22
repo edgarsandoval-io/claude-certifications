@@ -3,11 +3,11 @@ import type { ExamCase, Question } from "../../types";
 /**
  * Architect path · Scenario 4 (Developer Productivity with Claude) mock bank: 30 items.
  * Structure: 22 stand-alone questions, then two cases of 4 linked questions each (Case A, Case B).
- * Mix: Domain 1 ×10 (1.1 ×2, 1.2 ×2, 1.3 ×1, 1.4 ×1, 1.5 ×2, 1.6 ×1, 1.7 ×1), Domain 2 ×11 (2.1 ×2, 2.3 ×2, 2.4 ×4, 2.5 ×3),
- * Domain 3 ×7 (3.1 ×1, 3.2 ×2, 3.3 ×1, 3.4 ×1, 3.5 ×1, 3.6 ×1), Domain 5 ×2 (5.4 ×2, both in Case A).
+ * Mix: Domain 1 ×9 (1.1 ×2, 1.2 ×2, 1.3 ×1, 1.4 ×1, 1.5 ×1, 1.6 ×1, 1.7 ×1), Domain 2 ×11 (2.1 ×2, 2.3 ×2, 2.4 ×4, 2.5 ×3),
+ * Domain 3 ×8 (3.1 ×2, 3.2 ×2, 3.3 ×1, 3.4 ×1, 3.5 ×1, 3.6 ×1), Domain 5 ×2 (5.4 ×2, both in Case A).
  * A mock half takes the stand-alone questions at even or odd index plus one whole case, so the
  * stand-alone questions are ordered in pairs to give both halves a similar objective mix.
- * Three items are multiple-response (05, 12, 17).
+ * All items are single-answer, the only format in guide v1.2.
  */
 export const cases: Record<string, ExamCase> = {
   "s4-case-a": {
@@ -67,15 +67,14 @@ export const mock: Question[] = [
     objective: "1.3",
     scenario: 4,
     principle: "isolate-context",
-    stem: "An explorer subagent maps a legacy module and reports 14 components with their files and line ranges. The coordinator then invokes a documentation subagent with the prompt \"Write reference docs for the modules we found.\" The result describes generic components that \"a system like this typically has\", with no file paths. Which changes fix the handoff?",
+    stem: "An explorer subagent maps a legacy module and reports 14 components with their files and line ranges. The coordinator then invokes a documentation subagent with the prompt \"Write reference docs for the modules we found.\" The result describes generic components that \"a system like this typically has\", with no file paths. Which change fixes the handoff?",
     options: [
-      { id: "A", text: "Include the explorer's complete findings directly in the documentation subagent's prompt.", why: "A subagent's context must be provided explicitly in its prompt. It doesn't inherit the coordinator's history or earlier subagents' results." },
-      { id: "B", text: "Rely on the shared memory between subagent invocations, and tell the documentation subagent to consult it.", why: "Subagents don't share memory between invocations. \"The modules we found\" refers to nothing the subagent can see.", trap: "plausible-myth" },
-      { id: "C", text: "Pass the findings in a structured format that keeps file paths and line ranges separate from descriptions.", why: "Structured data that separates content from metadata preserves attribution, so the docs can cite the exact files and lines." },
-      { id: "D", text: "Raise the documentation subagent's output token limit, so that it has room to write specific details.", why: "It has no specific details to write, however much room it gets.", trap: "wrong-layer" },
-      { id: "E", text: "Have the documentation subagent send its questions about the module straight to the explorer subagent.", why: "Subagent communication goes through the coordinator. Direct side channels lose observability and control.", trap: "wider-surface" },
+      { id: "A", text: "Rely on the shared memory between subagent invocations, and tell the documentation subagent to consult it.", why: "Subagents don't share memory between invocations. \"The modules we found\" refers to nothing the subagent can see.", trap: "plausible-myth" },
+      { id: "B", text: "Put the explorer's complete findings in the prompt, as records with component, path and line range.", why: "A subagent sees only its prompt. Passing the findings explicitly, with the metadata separate from the descriptions, lets the docs cite the exact files and lines." },
+      { id: "C", text: "Put a one-paragraph summary of the explorer's findings in the prompt, so that the prompt stays short.", why: "The subagent would know what the module is about, and still have no paths or line ranges for its 14 components.", trap: "underbuilt" },
+      { id: "D", text: "Have the documentation subagent send its questions about the module straight to the explorer subagent.", why: "Subagent communication goes through the coordinator. Direct side channels lose observability and control.", trap: "wider-surface" },
     ],
-    correct: ["A", "C"],
+    correct: "B",
     lesson: "Pass prior findings to a subagent explicitly, in a structure that keeps paths and lines attached.",
   },
   {
@@ -147,15 +146,14 @@ export const mock: Question[] = [
     objective: "1.2",
     scenario: 4,
     principle: "cause-not-symptom",
-    stem: "Asked to \"document how order data flows through the legacy system\", the coordinator delegated three subtasks: \"the order REST API\", \"the order-creation controllers\" and \"order validation\". Two subagents returned the same findings on the same 11 controller files, and the run took 19 minutes. No subagent was assigned the nightly batch import or the message-queue consumers, which carry most of the order volume. Which changes address these problems?",
+    stem: "Asked to \"document how order data flows through the legacy system\", the coordinator delegated three subtasks: \"the order REST API\", \"the order-creation controllers\" and \"order validation\". Two subagents returned the same findings on the same 11 controller files, and the run took 19 minutes. No subagent was assigned the nightly batch import or the message-queue consumers, which carry most of the order volume. What should the coordinator do differently?",
     options: [
-      { id: "A", text: "Let the subagents message each other directly, so that each can see which files another has taken.", why: "Bypasses the coordinator, which is where the assignments are decided, and removes observability. The unassigned areas stay unassigned.", trap: "wider-surface" },
-      { id: "B", text: "Have the coordinator partition the full scope, with one distinct entry path (API, import, queue) per subagent.", why: "The assignments overlapped in one area and left the others out. Distinct areas that together cover the topic remove the duplication and the unassigned paths." },
-      { id: "C", text: "Run the three subtasks as they are on a faster model, so that the duplicated work costs less time.", why: "Makes the duplication cheaper, and leaves the import and the consumers unexamined.", trap: "changes-behavior" },
-      { id: "D", text: "Have the coordinator delete the duplicate findings from the three outputs before it writes the document.", why: "Tidies up after the wasted work. Nothing is learned about the areas that nobody was given.", trap: "wrong-layer" },
-      { id: "E", text: "Have the coordinator check the combined output for gaps and re-delegate targeted follow-up tasks.", why: "An iterative refinement loop: the coordinator evaluates coverage, sends targeted tasks for what is missing, and repeats until it is sufficient." },
+      { id: "A", text: "Let the subagents message each other while they work, so that each can see which files another has taken.", why: "Bypasses the coordinator, which is where the assignments are decided, and removes observability. The unassigned areas stay unassigned.", trap: "wider-surface" },
+      { id: "B", text: "Keep the three subtasks, and remove the duplicate findings from their outputs before it writes the document.", why: "Tidies up after the wasted work. Nothing is learned about the import and the consumers, which nobody was given.", trap: "wrong-layer" },
+      { id: "C", text: "Give each subagent a separate entry path (API, import, queue), then check for gaps and re-delegate.", why: "Distinct areas that together cover the topic end the duplication, and a coverage check with targeted follow-ups catches what the plan missed." },
+      { id: "D", text: "Divide the controller files among the three subagents, so that no file is ever read by two of them.", why: "Ends the duplicate reading. The paths that carry most of the volume are still assigned to nobody.", trap: "underbuilt" },
     ],
-    correct: ["B", "E"],
+    correct: "C",
     lesson: "Coverage is the coordinator's job: partition the whole scope into distinct areas, then check the result for gaps and re-delegate.",
   },
 
@@ -197,15 +195,14 @@ export const mock: Question[] = [
     objective: "2.4",
     scenario: 4,
     principle: "least-surface",
-    stem: "A security review of the repository's committed `.mcp.json` finds two problems. The Sentry server's entry contains the token itself, which has been in the git history for three months. And one engineer's `scratch-notes` server is listed there, so every teammate's agent loads seven note-taking tools that only he uses. Which changes give the right setup?",
+    stem: "A security review of the repository's committed `.mcp.json` finds two problems. The Sentry server's entry contains the token itself, which has been in the git history for three months. And one engineer's `scratch-notes` server is listed there, so every teammate's agent loads seven note-taking tools that only he uses. After the token has been rotated, what is the right setup?",
     options: [
-      { id: "A", text: "Replace the token in `.mcp.json` with a `${SENTRY_TOKEN}` reference that each engineer's environment supplies.", why: "Environment variable expansion keeps the shared server definition in version control and the credential out of it. (The exposed token also has to be rotated.)" },
-      { id: "B", text: "Add `.mcp.json` to `.gitignore`, so that neither the token nor the server list is committed any longer.", why: "Ends the leak by ending the sharing: a fresh clone no longer gets the team's servers.", trap: "underbuilt" },
-      { id: "C", text: "Move all of the servers to each engineer's `~/.claude.json`, so that nothing sensitive is in the repository.", why: "Every engineer now maintains a private copy of servers that the whole team needs.", trap: "wrong-layer" },
-      { id: "D", text: "Move the `scratch-notes` server out of the project file and into its owner's `~/.claude.json`.", why: "User scope is the place for a personal server: available to him in every session, and absent from everyone else's." },
-      { id: "E", text: "Add a line to the project CLAUDE.md telling agents to leave the note-taking tools to their owner.", why: "The seven tools are still loaded into every teammate's session, and ignoring them is left to the model.", trap: "ask-nicely" },
+      { id: "A", text: "Reference `${SENTRY_TOKEN}` in `.mcp.json`, and move `scratch-notes` to its owner's `~/.claude.json`.", why: "Variable expansion shares the server definition without the credential. User scope keeps a personal server available to its owner and out of everyone else's sessions." },
+      { id: "B", text: "Reference `${SENTRY_TOKEN}` in `.mcp.json`, and tell agents in CLAUDE.md to ignore the note-taking tools.", why: "The token is handled. The seven tools are still loaded into every session, and ignoring them is left to the model.", trap: "ask-nicely" },
+      { id: "C", text: "Add `.mcp.json` to `.gitignore`, and send each engineer a copy that has no `scratch-notes` entry.", why: "Ends the leak by ending the sharing. A fresh clone no longer gets the team's servers, and the copies drift apart.", trap: "underbuilt" },
+      { id: "D", text: "Add `.mcp.json` to `.gitignore`, and tell agents in CLAUDE.md to ignore the note-taking tools.", why: "Neither half works. The team loses its shared server definition, and every session that still has `scratch-notes` loads its seven tools.", trap: "ask-nicely" },
     ],
-    correct: ["A", "D"],
+    correct: "A",
     lesson: "Project `.mcp.json` holds the team's servers, with `${VAR}` for secrets. A personal server goes in its owner's `~/.claude.json`.",
   },
   {
@@ -290,19 +287,19 @@ export const mock: Question[] = [
 
   // ───────────── 3.1 CLAUDE.md hierarchy · 1.7 Session state ─────────────
   {
-    id: "as4-25",
+    id: "as4-36",
     objective: "3.1",
     scenario: 4,
-    principle: "cause-not-symptom",
-    stem: "`legacy/bridge/` holds fixed-width COBOL interface files with strict rules, such as leaving columns 1 to 6 untouched. A senior engineer's agent has followed these rules for months; yesterday a new hire's agent reformatted two bridge files. `/memory` in her session lists `~/.claude/CLAUDE.md` and `./CLAUDE.md`; in his, only `./CLAUDE.md`. Running `git grep \"columns 1 to 6\"` in the repository returns nothing. What is the right fix?",
+    principle: "deterministic",
+    stem: "`docs/modules.md` is an index that must match the source tree. The script `npm run sync-index` rebuilds it in two seconds. The project's CLAUDE.md tells the agent to run the script after every change under `src/`. In a sample of 200 tasks the agent skipped it in 17, most of them long ones, and other tools then read a stale index. What change most reliably closes the gap?",
     options: [
-      { id: "A", text: "Commit the rules to the repository, as `legacy/bridge/CLAUDE.md` or a `paths` rule for `legacy/bridge/**`.", why: "The rules exist only in her user-level file, which is not shared through version control. Either project-level form reaches every engineer who clones and applies to work in that directory." },
-      { id: "B", text: "Have the new hire copy her `~/.claude/CLAUDE.md` into his own home directory, and keep the two in sync.", why: "Works for him today. The next hire has the same gap, and personal copies drift apart with nothing to keep them equal.", trap: "rarer-not-fixed" },
-      { id: "C", text: "Add `@import ~/.claude/CLAUDE.md` to the root CLAUDE.md, so that every engineer's session loads the rules.", why: "That path resolves to each engineer's own home file. His has no bridge rules, so his session imports nothing useful.", trap: "wrong-layer" },
-      { id: "D", text: "Commit a `/bridge-rules` skill to `.claude/skills/`, for engineers to invoke before they edit bridge files.", why: "Shared, but loaded only when someone remembers to invoke it. Rules for every change in a directory should load without a manual step.", trap: "underbuilt" },
+      { id: "A", text: "Repeat the instruction in a `.claude/rules/` file with `paths: [\"src/**\"]`, so that it loads with those files.", why: "Better timing for the same request. The agent still has to remember it at the end of a long task.", trap: "ask-nicely" },
+      { id: "B", text: "Add a permission rule that denies edits under `src/` unless the script has been run since the last change.", why: "A permission rule matches a tool and a pattern. It keeps no record of what ran before, and it cannot run anything itself.", trap: "plausible-myth" },
+      { id: "C", text: "Package the script as a `/sync-index` skill, so that engineers can run it when a task has finished.", why: "Moves the remembering from the agent to the engineer. The step is still optional.", trap: "rarer-not-fixed" },
+      { id: "D", text: "Add a hook to the project settings that runs the script after each edit the agent makes under `src/`.", why: "An action that has to happen every time belongs in a hook. Claude Code runs it after the matching tool call, whatever the agent remembers." },
     ],
-    correct: "A",
-    lesson: "Instructions one teammate has and another lacks usually live in a user-level file. `/memory` shows it; the fix is to commit them at project level.",
+    correct: "D",
+    lesson: "An action that must run every time is a hook. CLAUDE.md can only ask for it, and a permission rule can only block.",
   },
   {
     id: "as4-10",
@@ -469,19 +466,19 @@ export const mock: Question[] = [
   },
   {
     id: "as4-cb-2",
-    objective: "1.5",
+    objective: "3.1",
     scenario: 4,
     case: "s4-case-b",
     principle: "deterministic",
     stem: "The team lead's requirement concerns `npm run db:reset`. Which change meets it while leaving the generator able to run the tests and the linter that it depends on?",
     options: [
       { id: "A", text: "Set `allowed-tools` in the skill's frontmatter to Read, Write and Edit, so that no shell command can run.", why: "Does prevent the reset, and also `npm test` and `npm run lint`, which the generator needs.", trap: "changes-behavior" },
-      { id: "B", text: "Add a hook that intercepts Bash calls and blocks any command that runs the reset script, with a message.", why: "A hook that intercepts outgoing tool calls enforces the rule in code on every run and leaves every other Bash command available. The message lets the agent take another route." },
+      { id: "B", text: "Add a deny rule for `npm run db:reset` to the project's `.claude/settings.json`, next to the allowed test commands.", why: "A prohibition on one command is what a permission rule is for. Claude Code enforces it in every engineer's session, whatever the model decides, and the other Bash commands stay available." },
       { id: "C", text: "Move the prohibition to the top of SKILL.md, with examples of the safe commands to use in its place.", why: "A bold instruction is already there and failed twice in 400 runs. A better-placed one lowers the rate; the requirement is that it cannot happen.", trap: "ask-nicely" },
-      { id: "D", text: "Add a reviewer subagent that reads each Bash command before it runs and vetoes the destructive ones.", why: "Another model judging each command is still probabilistic, and it adds a call to every command for a rule one pattern match enforces.", trap: "overbuilt" },
+      { id: "D", text: "Add a reviewer subagent that reads each Bash command before it runs and vetoes the destructive ones.", why: "Another model judging each command is still probabilistic, and it adds a call to every command for a rule that one pattern in the settings enforces.", trap: "overbuilt" },
     ],
     correct: "B",
-    lesson: "When an action must be impossible and the tool must stay, block the action in a hook.",
+    lesson: "A plain \"never run this\" is a deny rule in the project settings. The rest of the tool stays available.",
   },
   {
     id: "as4-cb-3",

@@ -223,8 +223,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   },
   {
     term: "maxTurns / maxBudgetUsd",
-    aliases: ["maxturns", "maxbudgetusd", "--max-turns"],
-    def: "Agent SDK options that cap a run: `maxTurns` limits the number of turns, `maxBudgetUsd` limits spend. Hitting one ends the run with an error subtype.",
+    aliases: ["maxturns", "maxbudgetusd", "--max-turns", "--max-budget-usd"],
+    def: "Agent SDK options that cap a run: `maxTurns` limits the number of turns, `maxBudgetUsd` limits spend. Hitting one ends the run with an error subtype. In headless Claude Code the same limits are the flags `--max-turns` and `--max-budget-usd`.",
     example: "`options: { maxTurns: 15 }` → a run that needs more ends with `error_max_turns`.",
   },
   {

@@ -2,10 +2,10 @@ import type { ExamCase, Question } from "../../types";
 
 /**
  * Scenario 1 · Customer Support Resolution Agent.
- * `mock`: 30 questions (Domain 1 ×16, Domain 2 ×8, Domain 5 ×6). The first 22 stand alone and are
+ * `mock`: 30 questions (Domain 1 ×15, Domain 2 ×8, Domain 5 ×7). The first 22 stand alone and are
  * ordered so that the even-indexed and odd-indexed halves have a similar objective mix. The last 8
  * belong to two cases of 4 linked questions each (`cases`); a mock half takes one whole case.
- * `checkpoint[9]`: 16 questions on Domains 1–2, eight framed in scenario 1 and eight in scenario 3.
+ * `checkpoint[9]`: 17 questions on Domains 1–2, nine framed in scenario 1 and eight in scenario 3.
  * None of these situations repeat the guide's sample questions or each other, and the Domain 1–2
  * items do not reuse the situation of a study-day question (days 1–8): the bank measures transfer.
  */
@@ -107,17 +107,16 @@ export const mock: Question[] = [
   {
     id: "as1-17",
     objective: "2.2",
-    principle: "match-error-class",
     scenario: 1,
-    stem: "A teammate drafts the error responses for the support agent\'s MCP tools. Which of these draft responses are designed correctly?",
+    principle: "match-error-class",
+    stem: "A teammate drafts the error responses for the support agent's MCP tools. Which of these draft responses is designed correctly?",
     options: [
       { id: "A", text: "`lookup_order`, when the customer has no orders: `isError: true`, `errorCategory: \"validation\"`, `isRetryable: false`.", why: "A query that succeeds and matches nothing is a valid empty result, not a failure of any category.", trap: "wrong-error-class" },
-      { id: "B", text: "`process_refund`, when the payment service times out: `isError: true`, `errorCategory: \"transient\"`, `isRetryable: true`.", why: "A timeout is a transient failure. Saying so tells the agent that trying again is reasonable." },
+      { id: "B", text: "`process_refund`, above the policy limit: `isError: true`, `errorCategory: \"business\"`, `isRetryable: false`, and a reason for the customer.", why: "A business-rule violation can never succeed on retry. The flag stops wasted attempts, and the explanation lets the agent tell the customer why." },
       { id: "C", text: "`process_refund`, when the amount is malformed: `isError: true`, `errorCategory: \"transient\"`, `isRetryable: true`.", why: "This is a validation error. The same call fails every time until the input is corrected.", trap: "wrong-error-class" },
-      { id: "D", text: "`process_refund`, above the policy limit: `isError: true`, `retriable: false`, and a customer-friendly explanation of the limit.", why: "A business-rule violation can never succeed on retry. The flag stops wasted attempts, and the explanation lets the agent tell the customer why." },
-      { id: "E", text: "`get_customer`, for an account under legal hold: a normal result with `\"customer\": null` and no `isError` flag set.", why: "Presents a permission failure as \"no such customer\", and the agent will tell the customer exactly that.", trap: "underbuilt" },
+      { id: "D", text: "`get_customer`, when the agent has no permission to open the account: a normal result with `\"customer\": null` and no `isError` flag set.", why: "Presents a permission failure as \"no such customer\", and the agent will tell the customer exactly that.", trap: "underbuilt" },
     ],
-    correct: ["B", "D"],
+    correct: "B",
     lesson: "Classify each failure honestly: a transient error is retryable, a business-rule violation is not and comes with an explanation, and an empty match is not an error.",
   },
   {
@@ -211,20 +210,19 @@ export const mock: Question[] = [
     lesson: "Near-identical descriptions cause misrouting. Differentiate names, purposes and boundaries.",
   },
   {
-    id: "as1-16",
-    objective: "1.1",
-    principle: "detect-dont-hide",
+    id: "as1-29",
+    objective: "5.1",
     scenario: 1,
-    stem: "Two defects are reported. Customers with two problems get only the first one resolved. And conversations end with a stock apology whenever a lookup times out, even when another tool could have answered. You review how the agent loop code behaves. Which behaviors cause these defects?",
+    principle: "cause-not-symptom",
+    stem: "To stay inside a token budget, the agent sends the system prompt and only the last 12 messages of each conversation. Nothing is summarized. In chats with more than 20 messages the agent asks again for the order number, and in 14 of 300 reviewed chats it offered a refund different from the one it had promised near the start. Its replies about the latest messages are accurate. What change fixes this and keeps the budget?",
     options: [
-      { id: "A", text: "It runs every tool call that a response requests and returns all of the results together.", why: "Correct behavior: each requested tool needs its result in the next request.", trap: "plausible-myth" },
-      { id: "B", text: "It keeps iterating while `stop_reason` is `\"tool_use\"`, however many iterations a case takes.", why: "Correct behavior: this is the continue condition, and a long case needs its iterations.", trap: "plausible-myth" },
-      { id: "C", text: "It asks a small classifier model after each iteration whether the case looks resolved, and ends on a yes.", why: "A guess from outside replaces the model's own signal. Once the first problem is solved the case looks resolved, and the loop ends before the second." },
-      { id: "D", text: "It sends the reply to the customer when a response arrives with `stop_reason: \"end_turn\"`.", why: "Correct behavior: `end_turn` is the completion signal.", trap: "plausible-myth" },
-      { id: "E", text: "It ends the loop and sends a stock apology whenever a tool call raises an error.", why: "An error is a result too. Returned to the model, it lets the model retry, use another tool or explain; ending the loop takes that decision away." },
+      { id: "A", text: "Widen the window to the last 24 messages, so that the early details stay in view for twice as long.", why: "Doubles the history in every request, and the same loss returns at message 25.", trap: "rarer-not-fixed" },
+      { id: "B", text: "Send the complete conversation with every request, so that nothing the customer said is left out.", why: "Sending everything is the right default while it fits. Here the budget is a stated constraint, and long chats would exceed it.", trap: "changes-behavior" },
+      { id: "C", text: "Keep the window, and add a block with the order number, amounts and promises to every request.", why: "What leaves the window no longer exists for the model. A small facts block outside the window keeps the exact values in view at any length, for a few tokens." },
+      { id: "D", text: "Replace the window with a running summary that is rewritten after every message of the customer.", why: "A summary keeps early topics but blurs amounts and promises, which are the details going wrong, and it adds a model call per message.", trap: "changes-behavior" },
     ],
-    correct: ["C", "E"],
-    lesson: "The loop ends on `end_turn` only: not on an outside guess that the case is done, and not on a tool error.",
+    correct: "C",
+    lesson: "A sliding window forgets whatever leaves it. Keep the exact facts in a block outside the window.",
   },
   {
     id: "as1-24",
@@ -289,17 +287,16 @@ export const mock: Question[] = [
   {
     id: "as1-10",
     objective: "5.2",
-    principle: "simplest-architecture",
     scenario: 1,
-    stem: "You are writing few-shot examples for the escalation criteria in the system prompt. In which of these cases should the agent resolve the issue itself instead of escalating?",
+    principle: "simplest-architecture",
+    stem: "You are writing few-shot examples for the escalation criteria in the system prompt. In which of these cases should the example show the agent resolving the issue itself instead of escalating?",
     options: [
-      { id: "A", text: "A customer writes \"this is ridiculous\" about a lost parcel that policy lets the agent reship; no human was asked for.", why: "Frustration is not a request for a human. The agent acknowledges it and offers the fix, and escalates only if the customer then asks." },
-      { id: "B", text: "A customer demands a human agent for the second time, after the agent offered to make a simple address change.", why: "The customer has repeated an explicit demand for a human. It is honored at once, however simple the issue.", trap: "plausible-myth" },
-      { id: "C", text: "A customer asks for the refund to go to a different card, and the policy says nothing on that point.", why: "Where policy is silent, deciding the case means inventing policy. That is an escalation trigger.", trap: "wider-surface" },
+      { id: "A", text: "A customer demands a human agent for the second time, after the agent offered to make a simple address change.", why: "The customer has repeated an explicit demand for a human. It is honored at once, however simple the issue.", trap: "plausible-myth" },
+      { id: "B", text: "A customer asks for the refund to go to a different card, and the policy says nothing on that point.", why: "Where policy is silent, deciding the case means inventing policy. That is an escalation trigger.", trap: "wider-surface" },
+      { id: "C", text: "A customer returns four items from one order for four different reasons, each covered by the standard policy.", why: "It looks complex, but policy covers every part. Complexity alone is not a reason to escalate." },
       { id: "D", text: "The refund tool has rejected the same valid refund three times, and the agent has no other step to try.", why: "The agent cannot make meaningful progress. Trying a fourth time is not a resolution.", trap: "wrong-error-class" },
-      { id: "E", text: "A customer returns four items from one order for four different reasons, each covered by the standard policy.", why: "It looks complex, but policy covers every part. Complexity alone is not a reason to escalate." },
     ],
-    correct: ["A", "E"],
+    correct: "C",
     lesson: "Escalate on an explicit request, a policy gap or no progress. Frustration and complexity alone are not triggers.",
   },
   {
@@ -397,19 +394,18 @@ export const mock: Question[] = [
   {
     id: "as1-ca-3",
     objective: "5.1",
-    principle: "isolate-context",
     scenario: 1,
     case: "s1-case-a",
-    stem: "An engineer lists five ways to stop the agent quoting another item\'s refund amount in long conversations about multi-item returns. Which of them address the cause?",
+    principle: "isolate-context",
+    stem: "The team wants to stop the agent from quoting another item's refund amount in long conversations about multi-item returns. Which pair of changes addresses the cause?",
     options: [
-      { id: "A", text: "Trim each `lookup_order` result to the return-relevant fields before it enters the conversation.", why: "Four or five results of 70 fields each crowd the context with data nobody needs. Cutting them at the source leaves the few values that matter easy to find." },
-      { id: "B", text: "Summarize the conversation every ten turns, so that the earlier lookups take up much less room.", why: "Summaries blur exact values, and amounts are the very thing the agent is getting wrong.", trap: "changes-behavior" },
-      { id: "C", text: "Keep a block of each item\'s order ID, amount and status, and include it in every prompt.", why: "Structured issue data kept in its own layer ties each amount to its item, however long the conversation grows." },
-      { id: "D", text: "Move to a model with a larger context window, so that all of the lookup results fit comfortably.", why: "The results already fit. The trouble is that most of what fits is irrelevant and looks alike.", trap: "wrong-layer" },
-      { id: "E", text: "Have the agent call `lookup_order` again right before it states any amount to the customer.", why: "Adds more 70-field results to the pile, and the agent still has to match the right amount to the right item.", trap: "rarer-not-fixed" },
+      { id: "A", text: "Trim each `lookup_order` result to the return-relevant fields, and send a block with each item's ID, amount and status in every prompt.", why: "Trimming removes the 60-odd fields per result that nobody needs, and the structured block ties each amount to its item however long the conversation grows." },
+      { id: "B", text: "Trim each `lookup_order` result to the return-relevant fields, and summarize the conversation every ten turns to keep it short.", why: "The first half helps. Summaries blur exact values, and amounts are the very thing the agent is getting wrong.", trap: "changes-behavior" },
+      { id: "C", text: "Send a block with each item's ID, amount and status in every prompt, and call `lookup_order` again before quoting an amount.", why: "The block is right. The repeated calls add more 70-field results to the pile that causes the confusion.", trap: "rarer-not-fixed" },
+      { id: "D", text: "Summarize the conversation every ten turns, and move to a model with a larger context window for the longest conversations.", why: "The results already fit. Most of what fits is irrelevant and looks alike, and a summary loses the figures that matter.", trap: "wrong-layer" },
     ],
-    correct: ["A", "C"],
-    lesson: "Trim tool results before they accumulate, and keep each issue\'s exact facts in a block that is sent with every prompt.",
+    correct: "A",
+    lesson: "Trim tool results before they accumulate, and keep each issue's exact facts in a block that is sent with every prompt.",
   },
   {
     id: "as1-ca-4",
@@ -558,18 +554,17 @@ export const checkpoint: Record<number, Question[]> = {
     {
       id: "ac9-05",
       objective: "1.5",
-      principle: "deterministic",
       scenario: 1,
-      stem: "Your team is deciding which requirements to implement as Agent SDK hooks and which to leave as system prompt guidance. Which requirements call for a hook?",
+      principle: "deterministic",
+      stem: "Your team is deciding which requirements to implement as Agent SDK hooks and which to leave as system prompt guidance. Which requirement calls for a hook?",
       options: [
-        { id: "A", text: "Replies should sound warm and should acknowledge the customer's frustration.", why: "Tone is a judgment the model makes well from guidance. There is no call to intercept.", trap: "overbuilt" },
-        { id: "B", text: "No goodwill credit above $100 may ever be issued without a supervisor's approval.", why: "A rule that must hold every time: a hook intercepts the outgoing call and blocks amounts over the limit." },
-        { id: "C", text: "Amounts arrive in cents from one tool and in dollars from another, and must be made uniform.", why: "A PostToolUse hook can normalize tool results in code before the model reads them, on every call." },
-        { id: "D", text: "The agent should prefer short paragraphs over long ones in the replies that it writes.", why: "A style preference; an occasional miss has no cost.", trap: "overbuilt" },
-        { id: "E", text: "The agent should suggest a relevant help article when one exists for the customer's issue.", why: "A helpful habit that depends on judgment about relevance. Prompt guidance fits.", trap: "overbuilt" },
+        { id: "A", text: "Ask one clarifying question when a customer's request can be read in two ways.", why: "Seeing that a request is ambiguous is a judgment about language. Guidance with an example fits; code has nothing definite to check.", trap: "overbuilt" },
+        { id: "B", text: "Convert every amount to dollars when one tool returns cents and another returns dollars.", why: "A PostToolUse hook can normalize tool results in code before the model reads them, on every call." },
+        { id: "C", text: "Suggest a relevant help article when one exists for the customer's issue.", why: "A helpful habit that depends on judgment about relevance. Prompt guidance fits.", trap: "overbuilt" },
+        { id: "D", text: "Escalate when the written policy says nothing about what the customer is asking for.", why: "Important, but spotting a policy gap means reading the request against the policy. Explicit criteria with examples teach that; a hook cannot detect it.", trap: "overbuilt" },
       ],
-      correct: ["B", "C"],
-      lesson: "Hooks are for rules that must always hold and for data that must always be normalized.",
+      correct: "B",
+      lesson: "Hooks are for what code can check or transform the same way every time. Judgment about a request stays in the prompt.",
     },
     {
       id: "ac9-06",
@@ -634,17 +629,16 @@ export const checkpoint: Record<number, Question[]> = {
     {
       id: "ac9-10",
       objective: "1.6",
-      principle: "simplest-architecture",
       scenario: 3,
-      stem: "The research team runs five kinds of work. Which of them suit a fixed sequential pipeline (prompt chaining) rather than dynamic decomposition?",
+      principle: "simplest-architecture",
+      stem: "The research team runs four kinds of work. Which of them suits a fixed sequential pipeline (prompt chaining) rather than dynamic decomposition?",
       options: [
         { id: "A", text: "Finding out why two reputable datasets on battery prices diverge after 2022.", why: "An investigation: each finding decides the next step.", trap: "underbuilt" },
-        { id: "B", text: "A monthly regulatory digest that always has the same five sections from the same sources.", why: "Same steps in the same order every time: a predictable workflow is what a fixed chain is for." },
-        { id: "C", text: "Due diligence on an unfamiliar company, where each finding decides what to check next.", why: "The plan has to adapt to what turns up, so the steps can't be fixed in advance.", trap: "underbuilt" },
-        { id: "D", text: "Mapping an emerging scientific controversy that the team knows little about.", why: "Open-ended exploration. A fixed list of steps would miss whatever the team doesn't yet know to ask.", trap: "underbuilt" },
-        { id: "E", text: "Running every finished report through the same three checks: citations, dates, formatting.", why: "A multi-aspect review with known aspects: one focused pass per check, in sequence." },
+        { id: "B", text: "Due diligence on a company that the team has never looked at before.", why: "The plan has to adapt to what turns up, so the steps can't be fixed in advance.", trap: "underbuilt" },
+        { id: "C", text: "A monthly regulatory digest with five standing sections, drawn from five agency websites.", why: "Same steps in the same order every time: a predictable workflow is what a fixed chain is for." },
+        { id: "D", text: "Mapping a new scientific controversy from papers, preprints and news coverage.", why: "Open-ended exploration. A fixed list of steps would miss whatever the team doesn't yet know to ask.", trap: "underbuilt" },
       ],
-      correct: ["B", "E"],
+      correct: "C",
       lesson: "Fixed chain for predictable, repeatable steps. Dynamic decomposition when findings decide the next step.",
     },
     {
@@ -736,6 +730,21 @@ export const checkpoint: Record<number, Question[]> = {
       ],
       correct: "C",
       lesson: "Grep searches contents; Glob matches paths; Read loads a file you already know you need.",
+    },
+    {
+      id: "ac9-17",
+      objective: "2.4",
+      scenario: 1,
+      principle: "simplest-architecture",
+      stem: "Orders and billing data come from two MCP servers. An engineer assumed that an agent can use one server at a time, so a first request asks Claude which server it needs, and the code then starts a session connected to that server. \"Was I charged twice for order 8812?\" needs both, and takes three sessions that pass notes to each other. What is the simplest design that handles such requests?",
+      options: [
+        { id: "A", text: "Combine both into a single new MCP server, so that one connection offers the order and the billing tools.", why: "Works, but the team would build and maintain a server to remove a limit that does not exist.", trap: "overbuilt" },
+        { id: "B", text: "Configure both servers for the agent, so that the tools of both are available in the same session.", why: "The tools of all configured servers are discovered when the agent connects, and are available at the same time. Claude can call an order tool and a billing tool in one loop." },
+        { id: "C", text: "Choose the server in code from keywords in the message, so that the first request to Claude is not needed.", why: "Saves one request. The question about a double charge still needs both servers, and still gets one.", trap: "wrong-layer" },
+        { id: "D", text: "Give each server a subagent of its own, and have a coordinator combine what the two of them report.", why: "Keeps the wrong assumption and adds a coordinator. Two short lookups don't need separate contexts.", trap: "overbuilt" },
+      ],
+      correct: "B",
+      lesson: "The tools of every configured MCP server are discovered at connection and are available together in one session.",
     },
   ],
 };

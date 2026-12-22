@@ -1,7 +1,7 @@
 import type { Question } from "../../types";
 
 /**
- * The 12 official sample questions from the CCAR-F Exam Guide v1.1, section 9.
+ * The 12 official sample questions from the CCAR-F Exam Guide v1.2, section 9 (unchanged from v1.1).
  * Stems, options and keys are the guide's own; each `why` is taken from the guide's rationale.
  * Tags (objective, principle, trap, lesson) are ours.
  */

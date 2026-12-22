@@ -6,7 +6,7 @@ import type { ExamCase, Question } from "../../types";
  * Mix: Domain 3 ×20 (3.1 ×5, 3.2 ×3, 3.3 ×3, 3.4 ×3, 3.5 ×4, 3.6 ×2), Domain 5 ×6 (5.4 ×4, 5.1 ×2),
  * Domain 1 ×4 (1.6 ×2, 1.7 ×2). The stand-alone items are ordered so that the odd and even halves
  * carry the same domain mix (Domain 3 ×8, Domain 5 ×1, Domain 1 ×2 each), and each case adds
- * Domain 3 ×2 and Domain 5 ×2. Four items are multiple-response (04, 07, 16, 23).
+ * Domain 3 ×2 and Domain 5 ×2. All items are single-answer (guide v1.2).
  * Also exports the day-18 checkpoint (Domains 3–4, scenarios 2 and 5).
  */
 export const cases: Record<string, ExamCase> = {
@@ -61,20 +61,19 @@ export const mock: Question[] = [
     lesson: "Project-level means the root CLAUDE.md or `.claude/CLAUDE.md`. A CLAUDE.md anywhere else is directory-level.",
   },
   {
-    id: "as2-04",
+    id: "as2-32",
     objective: "3.1",
     scenario: 2,
-    principle: "origin-layer",
-    stem: "The root CLAUDE.md is 1,400 lines. It mixes testing standards, API conventions, deployment steps and one developer's own preferences (\"answer me in Spanish\", \"use my scratch database URL\"). Four teams edit it and it produces merge conflicts every week; teammates have started getting replies in Spanish. All of the team content must stay loaded in every session. Which changes address these problems?",
+    principle: "deterministic",
+    stem: "A team wants three things to hold in every Claude Code session. Handlers should prefer early returns to nested conditions. Files under `secrets/` must never be read. Prettier must have run on every file that Claude edits. All three are lines in CLAUDE.md today: the first is followed well enough, and the other two are missed a few times a week. What is the right setup?",
     options: [
-      { id: "A", text: "Give each of the four teams a CLAUDE.md in its own directory that holds a full copy of the 1,400 lines.", why: "Four copies that drift apart, each still carrying the personal lines, and loaded only for work in that team's directory.", trap: "wrong-layer" },
-      { id: "B", text: "Split the team content into focused topic files in `.claude/rules/`, such as `testing.md` and `deployment.md`.", why: "`.claude/rules/` is the alternative to a monolithic CLAUDE.md: one topic per file, so teams edit different files and each stays reviewable." },
-      { id: "C", text: "Add a header to each section of the single file that says which team and which developer it applies to.", why: "Still one 1,400-line file with the same conflicts, and everyone still loads the personal lines and has to hope Claude skips them.", trap: "ask-nicely" },
-      { id: "D", text: "Move the developer's personal preferences out of the repository into that developer's `~/.claude/CLAUDE.md`.", why: "Personal preferences belong at user level, where they apply only to that user. In a project file they are shared with every teammate." },
-      { id: "E", text: "Move the developer's preferences into a committed `.claude/rules/` file that carries his name in its title.", why: "A committed rule file is loaded for every teammate, whatever it is called. The Spanish replies continue.", trap: "wider-surface" },
+      { id: "A", text: "Leave the first in CLAUDE.md. For the others, add a deny rule for `secrets/` and a hook that runs Prettier after each edit.", why: "One mechanism per kind of requirement: guidance for a preference, a permission rule for a prohibition, a hook for an action that must run every time." },
+      { id: "B", text: "Leave all three in CLAUDE.md. Move the last two to the top of the file, and explain the damage that a single miss can do.", why: "CLAUDE.md is context that Claude tries to follow. Better wording lowers the number of misses; \"never\" and \"every\" need something that Claude Code enforces.", trap: "ask-nicely" },
+      { id: "C", text: "Leave the first in CLAUDE.md. For the others, add deny rules in settings, one for `secrets/` and one for unformatted files.", why: "A deny rule can block reading `secrets/`. It cannot run a formatter, and it matches tools and paths, not whether a file is formatted.", trap: "plausible-myth" },
+      { id: "D", text: "Turn all three into hooks, including one that rejects every edit in which a handler contains a nested condition.", why: "Early returns are a preference that is already followed well enough. A hook that rejects edits over it blocks code that is sometimes right.", trap: "overbuilt" },
     ],
-    correct: ["B", "D"],
-    lesson: "Team topics go into focused files in `.claude/rules/`; personal preferences go to the user-level file.",
+    correct: "A",
+    lesson: "Preference: CLAUDE.md. Prohibition: a permission rule. Action that must run every time: a hook.",
   },
   {
     id: "as2-31",
@@ -113,15 +112,14 @@ export const mock: Question[] = [
     objective: "3.2",
     scenario: 2,
     principle: "least-surface",
-    stem: "Two problems with the team's skills. A developer wanted the shared `/review` skill to include his own accessibility checklist, so he copied it to `~/.claude/skills/review/` and edited the copy; he now has two skills called `review`, and his pull requests sometimes miss the team checklist. Separately, the `/explain-module` skill, meant only to read code and explain it, has twice \"fixed\" small things in the files it was reading. Which changes address these problems?",
+    stem: "Two problems with the team's skills. A developer wanted the shared `/review` skill to include his own accessibility checklist, so he copied it to `~/.claude/skills/review/` and edited the copy; his copy now runs whenever he types `/review`, so his pull requests miss the checks that the team has added since. Separately, the `/explain-module` skill, meant only to read code and explain it, has twice \"fixed\" small things in the files it was reading. Which pair of changes solves both?",
     options: [
-      { id: "A", text: "Commit his edited copy over the team's `/review`, so that only one skill of that name exists.", why: "Imposes one developer's checklist on every teammate.", trap: "wider-surface" },
-      { id: "B", text: "Move the `/explain-module` instructions into CLAUDE.md, with a rule that explanations change no files.", why: "Now loaded in every session, and still a request: the edit tools stay available.", trap: "wrong-layer" },
-      { id: "C", text: "Give his personal variant a different name, such as `/review-a11y`, and leave the team's `/review` alone.", why: "A personal variant lives in `~/.claude/skills/` under its own name. Then it neither affects teammates nor gets confused with the shared skill." },
-      { id: "D", text: "Add `context: fork` to `/explain-module`, so that whatever it edits stays inside an isolated context.", why: "`context: fork` isolates conversation context. Files edited by the sub-agent are still edited.", trap: "plausible-myth" },
-      { id: "E", text: "Set `allowed-tools` in the `/explain-module` frontmatter to the read-only tools that it needs.", why: "`allowed-tools` restricts which tools can be used while the skill runs. Without an edit tool, it cannot change a file." },
+      { id: "A", text: "Rename his copy to `/review-a11y`, and add `context: fork` to the `/explain-module` frontmatter.", why: "The rename is right. `context: fork` isolates the conversation; a file edited by the sub-agent is still edited.", trap: "plausible-myth" },
+      { id: "B", text: "Rename his copy to `/review-a11y`, and limit `/explain-module` to read-only tools with `allowed-tools`.", why: "A personal variant under its own name no longer hides the shared skill, and a skill limited to read-only tools has no way to change a file. (The guide treats `allowed-tools` as a restriction. Current docs: it pre-approves the listed tools, and `disallowed-tools` blocks tools.)" },
+      { id: "C", text: "Commit his copy over the team's `/review`, and limit `/explain-module` to read-only tools with `allowed-tools`.", why: "The second half is right. The first imposes one developer's checklist on every teammate.", trap: "wider-surface" },
+      { id: "D", text: "Commit his copy over the team's `/review`, and add `context: fork` to the `/explain-module` frontmatter.", why: "Neither half works. One developer's checklist reaches every teammate, and a forked skill can still edit the files it reads.", trap: "wider-surface" },
     ],
-    correct: ["C", "E"],
+    correct: "B",
     lesson: "Personal variants get their own name; `allowed-tools` decides what a skill is able to do.",
   },
   {
@@ -210,15 +208,14 @@ export const mock: Question[] = [
     objective: "3.5",
     scenario: 2,
     principle: "ground-or-abstain",
-    stem: "A developer who has never run a live data migration asks Claude Code for a script that moves customer records to a new schema. Two things go wrong. The first version never considered rows that are written while the migration runs, or how to roll back; he had not thought of either. And rows with a null `middle_name` or `signup_date` come out differently on every attempt, although he has written \"treat nulls sensibly\" twice. Which actions most effectively move this forward?",
+    stem: "A developer who has never run a live data migration asks Claude Code for a script that moves customer records to a new schema. Two things go wrong. The first version never considered rows that are written while the migration runs, or how to roll back; he had not thought of either. And rows with a null `middle_name` or `signup_date` come out differently on every attempt, although he has written \"treat nulls sensibly\" twice. What should he do next?",
     options: [
-      { id: "A", text: "Have Claude interview him about concurrent writes, rollback and failure handling before the next version.", why: "The interview pattern surfaces considerations a developer new to the domain did not anticipate, before any code depends on them." },
-      { id: "B", text: "Have Claude generate a test suite from the current version of the script, and keep those tests passing.", why: "Tests derived from the code record what the code does today, including its null handling. They do not state what he wants.", trap: "wrong-layer" },
-      { id: "C", text: "Switch to plan mode, so that Claude designs the null handling before it writes the next version of the script.", why: "A plan built on \"treat nulls sensibly\" is another interpretation of it. The expected result is still unstated.", trap: "wrong-layer" },
-      { id: "D", text: "Give specific test cases: rows with null fields as input, each with the exact output row that is expected.", why: "Concrete cases with input and expected output pin down edge-case handling that a description leaves open." },
-      { id: "E", text: "Send both problems again in one detailed message that explains how null handling interacts with rollback.", why: "One message is right for fixes that interact. What is missing here is the unknown requirements and the expected outputs.", trap: "wrong-layer" },
+      { id: "A", text: "Have Claude interview him about the risks of a live migration, and ask it to plan the null handling in plan mode.", why: "The interview is right. A plan built on \"treat nulls sensibly\" is one more interpretation of it; the expected result is still unstated.", trap: "wrong-layer" },
+      { id: "B", text: "Have Claude interview him about the risks of a live migration, and give it rows with nulls and the exact output for each.", why: "The interview surfaces what a developer new to the domain did not anticipate. Concrete input and output pairs settle the edge case that words left open." },
+      { id: "C", text: "Have Claude write tests from the current script, and give it rows with nulls and the exact output for each.", why: "The examples are right. Tests derived from the script record what it does today, and it never considered concurrent writes or rollback.", trap: "wrong-layer" },
+      { id: "D", text: "Have Claude write tests from the current script, and ask it to plan the null handling in plan mode.", why: "Neither half works. The tests record what the script does today, with its gaps, and the plan interprets \"treat nulls sensibly\" once more.", trap: "wrong-layer" },
     ],
-    correct: ["A", "D"],
+    correct: "B",
     lesson: "Unknown territory: let Claude interview you. Ambiguous edge cases: give input and expected output.",
   },
   {
@@ -269,19 +266,19 @@ export const mock: Question[] = [
     lesson: "CI-invoked Claude Code gets its project context from CLAUDE.md: standards, test criteria, fixtures.",
   },
   {
-    id: "as2-20",
+    id: "as2-33",
     objective: "3.6",
     scenario: 2,
-    principle: "cause-not-symptom",
-    stem: "To stop duplicate test suggestions, a scheduled test-generation job now attaches the repository's whole test suite, about 1,900 files, to every request. Runs take four times as long and cost far more, and the suggestions for `pricing.ts` still repeat scenarios from `pricing.test.ts`, which is one file somewhere in the middle of that input. What change would most effectively make the generated tests add coverage?",
+    principle: "detect-dont-hide",
+    stem: "A developer scripts a refactoring: a shell loop calls `claude -p` once for each of 120 modules, over several nights. Most calls finish in about 10 turns and cost $0.20 to $0.40. On four of the nights, Claude went back and forth between two designs for one module until someone killed the process in the morning; one of those runs cost $38. A module that is not finished can wait until he looks at it. What is the best change?",
     options: [
-      { id: "A", text: "Provide the existing tests of the module being worked on, and leave out the rest of the test suite.", why: "Generation avoids duplicates when it can see what is already covered for that module. One relevant file is used; 1,900 files bury it." },
-      { id: "B", text: "Drop the attachments, and state in CLAUDE.md that new tests must not repeat scenarios already covered.", why: "CLAUDE.md carries standards, but without `pricing.test.ts` in context Claude cannot know which scenarios are covered.", trap: "wrong-layer" },
-      { id: "C", text: "Provide the test files of the whole package that contains the module, about 300 files in all.", why: "Smaller than 1,900, but the one relevant file is still buried among hundreds, and most of the extra cost remains.", trap: "rarer-not-fixed" },
-      { id: "D", text: "Add a post-processing step that deletes any generated test whose name matches an existing test.", why: "A duplicate scenario rarely has the same name. Even when it works, the run paid for tests that are thrown away.", trap: "rarer-not-fixed" },
+      { id: "A", text: "Tell Claude in the prompt to choose one design per module, and to stop once it has changed its mind twice.", why: "Sensible guidance, but the run that goes in circles is the one least likely to notice. Nothing outside the model ends it.", trap: "ask-nicely" },
+      { id: "B", text: "Replace the loop with one `claude -p` call for all 120 modules, capped with `--max-budget-usd 40` in total.", why: "One bad module can spend the shared budget, and the modules after it never start. All 120 would also share one context.", trap: "changes-behavior" },
+      { id: "C", text: "Have each call write a plan first, and let the call continue only after the developer has approved the plan.", why: "Might settle the design, but the loop runs overnight, when nobody is there to approve 120 plans.", trap: "wrong-layer" },
+      { id: "D", text: "Add `--max-turns 40` and `--max-budget-usd 2` to each call, and list the modules whose run hit a limit.", why: "Both limits sit well above a normal run, so Claude Code itself stops only the runs that go in circles, and the list tells him which modules are unfinished." },
     ],
-    correct: "A",
-    lesson: "Give test generation the existing tests for the module at hand: relevant context, not all context.",
+    correct: "D",
+    lesson: "Unattended runs get a turn limit and a budget limit, set above a normal run. A run that hits one is unfinished, so report it.",
   },
 
   // ───────────── 5.4 Context in large codebase exploration ─────────────
@@ -305,15 +302,14 @@ export const mock: Question[] = [
     objective: "5.4",
     scenario: 2,
     principle: "isolate-context",
-    stem: "Phase 1 of a feature-flag cleanup mapped the flag system in the main session. For phase 2 the developer spawned three subagents with one-line prompts (\"find all flag reads\", \"find the tests\", \"find the config loaders\"). Each spent about eight minutes rediscovering the layout, and two reported the same module under different names. Meanwhile the main session re-ran its own broad searches \"to double-check\" and reached 85% of its context. Which changes keep phase 2 on track?",
+    stem: "Phase 1 of a feature-flag cleanup mapped the flag system in the main session. For phase 2 the developer spawned three subagents with one-line prompts (\"find all flag reads\", \"find the tests\", \"find the config loaders\"). Each spent about eight minutes rediscovering the layout, and two reported the same module under different names. Meanwhile the main session re-ran its own broad searches \"to double-check\" and reached 85% of its context. What should change for the rest of phase 2?",
     options: [
-      { id: "A", text: "Give each subagent the main session's complete transcript, so that nothing from phase 1 is missing.", why: "Starts every subagent with a context full of phase 1's raw output. They need the findings, not the transcript.", trap: "overbuilt" },
-      { id: "B", text: "Put a summary of phase 1's key findings into the initial prompt of each of the three subagents.", why: "Subagents start with nothing. A summary of the map gives them the layout and the names, so they don't rediscover either." },
-      { id: "C", text: "Run the three questions one after another in the main session, to keep the module names consistent.", why: "Puts all of phase 2's verbose output into the context that is already 85% full.", trap: "wrong-layer" },
-      { id: "D", text: "Ask each subagent to return everything it read, so that the main session can verify the answers.", why: "Sends the verbose output back into the main context, which delegation was meant to protect.", trap: "changes-behavior" },
-      { id: "E", text: "Keep the main session to coordination: let the subagents search, and work from their conclusions.", why: "Delegation only protects the main context if the main agent stops doing the verbose work itself." },
+      { id: "A", text: "Start each subagent with the main session's full transcript, and keep the main session to coordination.", why: "The second half is right. The transcript fills every subagent with phase 1's raw output, when it needs only the findings.", trap: "overbuilt" },
+      { id: "B", text: "Start each subagent with a summary of phase 1's findings, and have it return everything it read for checking.", why: "The summary is right. Returning everything sends the verbose output back into a main context that is already 85% full.", trap: "changes-behavior" },
+      { id: "C", text: "Start each subagent with a summary of phase 1's findings, and keep the main session to coordination.", why: "The summary gives the subagents the layout and the names. The main context is protected only if the main agent stops doing the verbose work itself." },
+      { id: "D", text: "Start each subagent with the main session's full transcript, and have it return everything it read for checking.", why: "Neither half works. The subagents start with a context full of raw output, and send more of it back to a main session that is almost full.", trap: "changes-behavior" },
     ],
-    correct: ["B", "E"],
+    correct: "C",
     lesson: "Brief subagents with a summary of what is known, and let the main session coordinate instead of searching.",
   },
 
@@ -515,8 +511,8 @@ export const mock: Question[] = [
 ];
 
 /**
- * Day-18 checkpoint: Domains 3 and 4 only (8 + 8). Items 01–08 are framed in scenario 2,
- * items 09–16 in scenario 5 (Claude Code for Continuous Integration). Two are multiple-response (04, 14).
+ * Day-18 checkpoint: Domains 3 and 4 only (10 + 8). Items 01–08 and 17 are framed in scenario 2,
+ * items 09–16 and 18 in scenario 5 (Claude Code for Continuous Integration).
  */
 export const checkpoint: Record<number, Question[]> = {
   18: [
@@ -570,16 +566,15 @@ export const checkpoint: Record<number, Question[]> = {
       objective: "3.4",
       scenario: 2,
       principle: "simplest-architecture",
-      stem: "A tech lead is writing guidance on when the team should start in plan mode. Five tasks are waiting in the backlog. Which of them should start in plan mode?",
+      stem: "A tech lead is writing guidance on when the team should start in plan mode. Four tasks are waiting in the backlog. Which of them should start in plan mode?",
       options: [
         { id: "A", text: "Add a null check to one function whose failure is pinpointed by a stack trace in the bug report.", why: "A single-file fix with a clear stack trace is well scoped: direct execution.", trap: "overbuilt" },
-        { id: "B", text: "Replace the date library across the 48 files that use it, some of them with time-zone plugins.", why: "A library migration across dozens of files is a large-scale, multi-file change; exploring and designing first prevents costly rework." },
-        { id: "C", text: "Correct the wording of an error message that is defined in a single constants file.", why: "One line in one file, with nothing to explore or decide.", trap: "overbuilt" },
-        { id: "D", text: "Choose between webhooks and a message queue for a new integration, which need different infrastructure.", why: "Several valid approaches with different infrastructure requirements is an architectural decision, which is what plan mode is for." },
-        { id: "E", text: "Add a conditional that rejects end dates earlier than start dates in one form handler.", why: "A date validation conditional in one function is a simple, well-understood change.", trap: "overbuilt" },
+        { id: "B", text: "Add a rule to one form handler that rejects end dates earlier than start dates, like the rule beside it.", why: "A date validation conditional in one function, with a pattern to follow right next to it, is direct execution.", trap: "overbuilt" },
+        { id: "C", text: "Choose between webhooks and a message queue for a new integration, which need different infrastructure.", why: "Several valid approaches with different infrastructure requirements is an architectural decision, which is what plan mode is for." },
+        { id: "D", text: "Regenerate 60 API snapshot files with the documented command after an intended change of wording.", why: "Many files, but one known command and nothing to decide. The number of files alone does not call for a plan.", trap: "overbuilt" },
       ],
-      correct: ["B", "D"],
-      lesson: "Plan mode for multi-file migrations and architectural choices; direct execution for small, clear changes.",
+      correct: "C",
+      lesson: "Plan mode is for choices between approaches and for changes that need exploring first. A large diff with nothing to decide is direct execution.",
     },
     {
       id: "ac18-05",
@@ -640,6 +635,21 @@ export const checkpoint: Record<number, Question[]> = {
       ],
       correct: "B",
       lesson: "For consistent format, show two or three examples of the output you want.",
+    },
+    {
+      id: "ac18-17",
+      objective: "3.1",
+      scenario: 2,
+      principle: "deterministic",
+      stem: "No Claude Code session in the repository may force-push. The team implemented this as a PostToolUse hook that prints a warning after any Bash command containing `push --force`. The warning appeared twice last month, each time after a shared branch had been overwritten. All other git commands have to keep working. What is the best change?",
+      options: [
+        { id: "A", text: "Keep the hook, and have it restore the overwritten branch from the reflog after it prints the warning.", why: "Repairs a violation that should not be possible, and teammates may have fetched the overwritten branch in the meantime.", trap: "overbuilt" },
+        { id: "B", text: "Add the rule to the project's CLAUDE.md, and quote both incidents there as examples of the damage.", why: "Makes the mistake less likely. The requirement is that it may not happen.", trap: "ask-nicely" },
+        { id: "C", text: "Deny force pushes with a permission rule in the committed `.claude/settings.json`, and drop the hook.", why: "A prohibition belongs in a permission rule: Claude Code refuses the matching call before it runs, for everyone who clones the repository. A hook after the call can only report." },
+        { id: "D", text: "Deny the whole Bash tool in the committed `.claude/settings.json`, and leave git to the developers.", why: "Prevents the force push, along with every other git command, which the team needs.", trap: "changes-behavior" },
+      ],
+      correct: "C",
+      lesson: "\"Must never happen\" needs a control before the call: a deny rule in the project settings, or a PreToolUse hook when a pattern can't match every form of the command.",
     },
     {
       id: "ac18-09",
@@ -721,15 +731,14 @@ export const checkpoint: Record<number, Question[]> = {
       objective: "4.3",
       scenario: 5,
       principle: "ground-or-abstain",
-      stem: "Review findings are emitted through a tool whose schema has `category` (enum: `bug`, `security`, `performance`) and a required string `suggested_fix`. Two problems appear in the data: accessibility findings are filed under `bug`, and findings whose fix depends on code outside the diff arrive with invented fixes that don't compile. Which schema changes address these problems?",
+      stem: "Review findings are emitted through a tool whose schema has `category` (enum: `bug`, `security`, `performance`) and a required string `suggested_fix`. Two problems appear in the data: findings that fit no category, such as accessibility, are filed under `bug`, and findings whose fix depends on code outside the diff arrive with invented fixes that don't compile. Which schema change addresses both?",
       options: [
-        { id: "A", text: "Add `other` to the `category` enum, together with a detail string that describes the category.", why: "An enum with `other` plus a detail field keeps categorization extensible, so findings that fit no listed value aren't forced into a wrong one." },
-        { id: "B", text: "Tell the model in the prompt to suggest a fix only when it is sure, with `suggested_fix` still required.", why: "The schema still demands a string for every finding, so the model has to produce something.", trap: "ask-nicely" },
-        { id: "C", text: "Drop the tool and ask for free-text findings, so that no field has to be forced to hold a value.", why: "Gives up reliable structure in order to avoid two fields that can be fixed.", trap: "underbuilt" },
-        { id: "D", text: "Validate each finding and retry the request whenever `suggested_fix` turns out not to compile.", why: "The information for a real fix isn't in the diff. A retry can only produce another invention.", trap: "wrong-error-class" },
-        { id: "E", text: "Make `suggested_fix` nullable, so that the model can return null when it has no grounded fix.", why: "A required field pushes the model to fabricate a value. An optional or nullable field lets it say that there isn't one." },
+        { id: "A", text: "Add `other` with a detail string to the enum, and retry the request when a `suggested_fix` does not compile.", why: "The enum change is right. The information for a real fix isn't in the diff, so a retry can only produce another invention.", trap: "wrong-error-class" },
+        { id: "B", text: "Make `suggested_fix` nullable, and describe in the enum which category comes closest for each other topic.", why: "The nullable field is right. A closest category is still a wrong one, and the next unforeseen topic has none described.", trap: "rarer-not-fixed" },
+        { id: "C", text: "Describe in the enum which category comes closest for each other topic, and retry when a `suggested_fix` does not compile.", why: "Neither half works. A closest category is still a wrong one, and a retry can't find a fix that depends on code outside the diff.", trap: "wrong-error-class" },
+        { id: "D", text: "Add `other` with a detail string to the enum, and make `suggested_fix` nullable for findings without a fix.", why: "`other` plus a detail keeps the categories extensible, and null lets the model say that there is no grounded fix instead of inventing one." },
       ],
-      correct: ["A", "E"],
+      correct: "D",
       lesson: "Enums need an `other` + detail escape; fields that may have no value must be nullable.",
     },
     {
@@ -761,6 +770,21 @@ export const checkpoint: Record<number, Question[]> = {
       ],
       correct: "B",
       lesson: "Resubmit only what failed, and change what made it fail: chunk the oversized inputs.",
+    },
+    {
+      id: "ac18-18",
+      objective: "3.6",
+      scenario: 5,
+      principle: "origin-layer",
+      stem: "Automated code review runs on every pull request. Developers value the bugs it finds, but complain about comments on snapshot files and about naming suggestions. The tech lead also wants a comment whenever a new endpoint has no integration test, which the review never mentions. What is the best first change?",
+      options: [
+        { id: "A", text: "Switch the review off for every pull request that contains a snapshot file, and keep it on for the rest.", why: "Those pull requests also contain code. The bugs that developers value would go unreported there.", trap: "changes-behavior" },
+        { id: "B", text: "Add a `REVIEW.md` that says to skip snapshot files and naming, and to check new endpoints for a test.", why: "Repository review instructions tune what the review flags and what it skips. One file covers all three requests and affects nothing but reviews." },
+        { id: "C", text: "Add a line to CLAUDE.md that asks for reviews to be less picky and to raise only what really matters.", why: "Names neither snapshots, naming nor the missing test, and every coding session would load it too.", trap: "ask-nicely" },
+        { id: "D", text: "Add a pipeline step that deletes review comments on snapshot files and comments that suggest a rename.", why: "Filters some of the noise after it was written. A step that deletes comments cannot add the missing check.", trap: "rarer-not-fixed" },
+      ],
+      correct: "B",
+      lesson: "To tune an automated review, write what to flag and what to skip in `REVIEW.md`.",
     },
   ],
 };

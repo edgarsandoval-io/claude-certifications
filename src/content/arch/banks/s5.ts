@@ -3,11 +3,11 @@ import type { ExamCase, Question } from "../../types";
 /**
  * Architect mock bank · Scenario 5 — Claude Code for Continuous Integration.
  * 30 items: 22 stand-alone questions, then two cases of 4 linked questions each.
- * Domain 3 ×9 (3.6 ×6, 3.3 ×2, 3.1 ×1), Domain 4 ×18 (4.5 ×5, 4.6 ×4, 4.1 ×3, 4.2 ×3, 4.4 ×2,
+ * Domain 3 ×10 (3.6 ×7, 3.3 ×2, 3.1 ×1), Domain 4 ×17 (4.5 ×5, 4.6 ×4, 4.1 ×3, 4.2 ×2, 4.4 ×2,
  * 4.3 ×1), Domain 2 ×2 (2.4), Domain 1 ×1 (1.4, in case B). A mock half takes the stand-alone
  * questions at even or odd index plus one whole case. The even half carries Domain 3 ×5,
- * Domain 4 ×9, Domain 2 ×1; the odd half Domain 3 ×4, Domain 4 ×9, Domain 2 ×1, Domain 1 ×1.
- * Three multiple-response items: as5-12, as5-21, as5-ca-2.
+ * Domain 4 ×9, Domain 2 ×1; the odd half Domain 3 ×5, Domain 4 ×8, Domain 2 ×1, Domain 1 ×1.
+ * All items are single-answer, the only format in guide v1.2.
  */
 export const cases: Record<string, ExamCase> = {
   "s5-case-a": {
@@ -79,15 +79,14 @@ export const mock: Question[] = [
     objective: "4.1",
     scenario: 5,
     principle: "cause-not-symptom",
-    stem: "Two complaints about the review bot. The merge gate blocks on findings rated \"high\", and the bot rates 68% of everything it posts as \"high\", from a missing authorization check to an unused import. And 45% of all findings are remarks about style that nobody acts on. Which changes to the review prompt address these complaints?",
+    stem: "Two complaints about the review bot. The merge gate blocks on findings rated \"high\", and the bot rates 68% of everything it posts as \"high\", from a missing authorization check to an unused import. And 45% of all findings are remarks about style that nobody acts on. Which change to the review prompt addresses both?",
     options: [
-      { id: "A", text: "Add the instruction \"use the high rating sparingly and avoid reporting issues that are not important.\"", why: "Restates both goals without defining either: what makes a finding high, and what counts as important.", trap: "ask-nicely" },
-      { id: "B", text: "Ask for a confidence percentage with each finding and post only those where the model reports 90% or more.", why: "Style remarks arrive with high confidence, and the score says nothing about severity.", trap: "rarer-not-fixed" },
-      { id: "C", text: "State which categories to report (bugs, security) and which to skip (minor style, local patterns).", why: "Specific report/skip criteria remove the style remarks at the source instead of filtering on a confidence figure." },
-      { id: "D", text: "Cap the findings rated high at three per pull request and downgrade any further ones automatically.", why: "A quota, not a definition: the fourth real problem is downgraded and an unused import can still take a slot.", trap: "rarer-not-fixed" },
-      { id: "E", text: "Define each severity level with explicit criteria and a concrete code example of a finding at that level.", why: "Consistent classification needs a definition per level, and a code example anchors each one." },
+      { id: "A", text: "Allow at most three \"high\" findings per pull request, and post only findings with 90% confidence or more.", why: "Neither half works. A quota doesn't say what makes a finding high, and style remarks arrive with high confidence.", trap: "rarer-not-fixed" },
+      { id: "B", text: "List the categories to report and to skip, and allow at most three \"high\" findings per pull request.", why: "The first half is right. A quota is not a definition: the fourth real problem is downgraded, and an unused import can still take a slot.", trap: "rarer-not-fixed" },
+      { id: "C", text: "Define each severity with criteria and a code example, and post only findings with 90% confidence or more.", why: "The first half is right. Style remarks arrive with high confidence, so the filter lets them through.", trap: "rarer-not-fixed" },
+      { id: "D", text: "List the categories to report and to skip, and define each severity with criteria and a code example.", why: "Report and skip criteria remove the style remarks at the source, and a definition with an example per level makes the rating mean something." },
     ],
-    correct: ["C", "E"],
+    correct: "D",
     lesson: "Say what to report and what to skip; define each severity with criteria and a code example.",
   },
   {
@@ -151,34 +150,34 @@ export const mock: Question[] = [
     lesson: "Tune the prompt on a sample first; a large batch is the wrong place to discover that the prompt is weak.",
   },
   {
-    id: "as5-09",
+    id: "as5-31",
     objective: "3.6",
     scenario: 5,
-    principle: "origin-layer",
-    stem: "The test-generation step runs `claude -p \"Generate tests for the files changed in this PR\"`. The tests it writes build their own database setup instead of using the factories in `tests/fixtures/`, and about a third only assert that a getter returns the value just set. The repository's CLAUDE.md covers build commands and branch naming. What change would most effectively improve the generated tests?",
+    principle: "deterministic",
+    stem: "A nightly `claude -p` job repairs failing tests: it edits code, runs the suite and tries again. A normal run takes 15 to 20 turns and costs about $0.60. Last Tuesday a flaky test kept one run going for nine hours: 1,400 turns and $190. The prompt already says to stop after a reasonable number of attempts. The platform team wants such a run to end by itself, without affecting normal runs. Which change fits best?",
     options: [
-      { id: "A", text: "Add a second Claude instance after generation that reviews the new tests and deletes those it judges to be low-value.", why: "Pays for the weak tests and then for a reviewer, which knows no more than the generator about what the team counts as valuable.", trap: "overbuilt" },
-      { id: "B", text: "Add a `.claude/rules/` file with `paths: [\"tests/fixtures/**\"]` that documents the available fixtures and testing standards.", why: "That rule loads when files under `tests/fixtures/` are being edited. Generated tests are written elsewhere, so the generator never sees it.", trap: "wrong-layer" },
-      { id: "C", text: "Add a coverage gate after generation that rejects any generated test which does not raise the branch coverage figure.", why: "A test with its own database setup raises coverage as well as one that uses a factory. The gate filters output; it does not inform it.", trap: "wrong-layer" },
-      { id: "D", text: "State in the repository's CLAUDE.md that tests use the `tests/fixtures/` factories and assert behaviour, not stored values.", why: "CLAUDE.md is how CI-invoked Claude Code gets project context. Once it names the factories and says what a worthwhile test is, generation follows it." },
+      { id: "A", text: "Run it with `--max-turns 18`, the usual length of a run, so that no run can cost more than a normal one.", why: "Set at the usual length, the limit cuts off healthy runs that need 19 or 20 turns. A limit is a backstop for runaway runs, not the way a normal run ends.", trap: "changes-behavior" },
+      { id: "B", text: "Run it with `--max-turns 50` and `--max-budget-usd 3`, and report a run that hits a limit as unfinished.", why: "Claude Code itself stops the run at either limit, both well above a normal run. Reporting it as unfinished keeps a stopped run from passing as a repaired suite." },
+      { id: "C", text: "State both limits in the prompt: stop after 50 turns or $3, and list the tests that are still failing.", why: "The prompt already asks the run to stop, and it didn't. The model does not reliably count its own turns or spend.", trap: "ask-nicely" },
+      { id: "D", text: "Add a monitor that alerts the on-call engineer when the API spend of the month passes its forecast.", why: "Useful for finance, but the run goes on until a person reacts, and by then the money is spent.", trap: "underbuilt" },
     ],
-    correct: "D",
-    lesson: "CI runs know your project through CLAUDE.md: testing standards, valuable-test criteria, fixtures.",
+    correct: "B",
+    lesson: "`--max-turns` and `--max-budget-usd` are backstops: set them above a normal run, and treat a run that hits one as unfinished.",
   },
   {
-    id: "as5-29",
+    id: "as5-32",
     objective: "3.6",
     scenario: 5,
-    principle: "origin-layer",
-    stem: "Three workflows invoke Claude Code: the pull-request review, a nightly audit and a release check. Each embeds its own copy of the team's review criteria in its `-p` prompt string, and the copies have drifted for a year. Last week the nightly audit flagged hand-written retry loops that the pull-request review had accepted. Developers also run reviews locally before pushing, and those follow neither copy. The tech lead revises the criteria about once a month. Where should the criteria live?",
+    principle: "least-surface",
+    stem: "The team's automated code review comments on generated clients under `src/gen/`, repeats formatting errors that CI already reports, and posts up to 30 minor remarks per pull request. A developer added 45 lines of review instructions to CLAUDE.md. Reviews improved, but every coding session now loads those lines, and Claude has begun to leave formatting errors in new code \"because CI reports them\". Where do the instructions belong?",
     options: [
-      { id: "A", text: "In the project's CLAUDE.md, which Claude Code loads as project context in every workflow and in local sessions.", why: "CLAUDE.md is the mechanism for giving CI-invoked Claude Code its project context. One versioned file serves the three workflows and every developer." },
-      { id: "B", text: "In one `review-criteria.md` in the repository, which each of the three workflows reads into its `-p` prompt string.", why: "One versioned source for the three jobs, which ends the drift between them. Local sessions do not run those workflows, so developers still review without it.", trap: "underbuilt" },
-      { id: "C", text: "In a `.claude/rules/` file with `paths: [\".github/workflows/**\"]`, so that it loads for the three workflows.", why: "`paths` matches the files being worked on, not the job that started Claude. This rule would load when someone edits a workflow file.", trap: "wrong-layer" },
-      { id: "D", text: "In the `--json-schema` of each workflow, as a category enum that lists the kinds of finding the team accepts.", why: "A schema shapes the output. It cannot say which retry loops are acceptable, and there would still be three copies.", trap: "wrong-layer" },
+      { id: "A", text: "In `REVIEW.md` at the repository root, with the 45 lines of review instructions removed from CLAUDE.md.", why: "`REVIEW.md` instructs code reviews and no other kind of session. Reviews keep the improvement, and coding sessions stop acting on lines that were never meant for them." },
+      { id: "B", text: "In CLAUDE.md, under a heading which says that they apply only while Claude is reviewing a pull request.", why: "Every session still loads them, and whether they apply is left to the model. That inference is what is going wrong.", trap: "ask-nicely" },
+      { id: "C", text: "In `.claude/rules/review.md` with `paths: [\"src/gen/**\"]`, so that they load only when generated files are involved.", why: "`paths` follows the files, not the kind of task. A review of other files would miss the instructions, and a coding session in `src/gen/` would load them.", trap: "wrong-layer" },
+      { id: "D", text: "In a `/review-notes` skill, which the author of a pull request invokes before the automated review starts.", why: "A skill runs in the author's own session. The automated review runs elsewhere and never sees it.", trap: "wrong-layer" },
     ],
     correct: "A",
-    lesson: "Criteria in a `-p` string reach one job. Criteria in the project's CLAUDE.md reach every job and every developer.",
+    lesson: "What a review should flag and skip goes in `REVIEW.md`. CLAUDE.md is for what every session needs.",
   },
   {
     id: "as5-11",
@@ -196,20 +195,19 @@ export const mock: Question[] = [
     lesson: "A schema guarantees that the fields exist. Examples show what good content in them looks like.",
   },
   {
-    id: "as5-12",
-    objective: "4.2",
+    id: "as5-33",
+    objective: "3.6",
     scenario: 5,
-    principle: "origin-layer",
-    stem: "Your CI review has five open problems. For which of them are a few targeted few-shot examples in the review prompt the most effective fix?",
+    principle: "cause-not-symptom",
+    stem: "A release job runs `claude -p` to review a diff and repair what it finds. For this job only, Claude should act as a security reviewer and give the CWE number of each finding. An engineer passed those two sentences with `--system-prompt`. Findings now carry CWE numbers, but Claude edits files it has not read and runs shell commands where it used to use its file tools. What should change?",
     options: [
-      { id: "A", text: "The pipeline step sometimes stalls because Claude Code was started without the flag for non-interactive mode.", why: "An invocation problem, fixed with `-p`. No example in a prompt changes how the CLI was started.", trap: "wrong-layer" },
-      { id: "B", text: "Findings about missing test coverage are inconsistent on branch-level gaps, where the right call is debatable.", why: "Ambiguous-case handling is what examples demonstrate best: show a branch-level gap that is worth reporting, one that is not, and why." },
-      { id: "C", text: "The comment poster occasionally receives output that is not valid JSON and fails while parsing the findings.", why: "A syntax guarantee comes from structured output with a schema, not from examples.", trap: "wrong-layer" },
-      { id: "D", text: "The reviewer must never be able to push commits to the main branch, whatever a pull request's content says.", why: "A must-never requirement is enforced with permissions, outside the prompt.", trap: "ask-nicely" },
-      { id: "E", text: "The reviewer flags a deliberate house pattern as a bug, even in new code that the prompt's skip-list doesn't name.", why: "Examples that contrast the acceptable pattern with a genuine issue let the model generalize the judgment to code it has not seen." },
+      { id: "A", text: "Keep `--system-prompt`, and add each lost habit to its text as soon as a run shows that it is missing.", why: "Rebuilds Claude Code's default prompt from memory, one failure at a time.", trap: "rarer-not-fixed" },
+      { id: "B", text: "Move the two sentences to the project's CLAUDE.md, and run the job without any system prompt flag.", why: "Restores the default behavior, but every session in the repository would now act as a security reviewer. The request was for this job only.", trap: "wider-surface" },
+      { id: "C", text: "Pass the two sentences with `--append-system-prompt`, so that they are added to the default prompt.", why: "`--system-prompt` replaced the whole default prompt, including its guidance on tools. Appending keeps that guidance and adds the two sentences, for this run only." },
+      { id: "D", text: "Keep `--system-prompt`, and add `--max-turns 10` so that a run has less room for careless edits.", why: "Shorter runs, with the same missing guidance in every turn.", trap: "wrong-layer" },
     ],
-    correct: ["B", "E"],
-    lesson: "Few-shot examples fix judgment and format. They do not fix invocation, syntax guarantees, or permissions.",
+    correct: "C",
+    lesson: "`--append-system-prompt` extends the default prompt for one run. `--system-prompt` replaces it, tool guidance included.",
   },
   {
     id: "as5-14",
@@ -385,13 +383,12 @@ export const mock: Question[] = [
     principle: "match-error-class",
     stem: "The audit will run through the Message Batches API on its current schedule. How should the job deal with the two kinds of failure seen in the trial, so that Monday's report is complete?",
     options: [
-      { id: "A", text: "Resubmit only the 170 errored requests, found by `custom_id`, with each oversized file split into chunks.", why: "Only the failures are paid for again, with the change that addresses why they failed. Saturday 06:00 plus two 24-hour windows still ends before Monday 09:00." },
-      { id: "B", text: "Resubmit the 64 with an added instruction to read the file again and commit to a definite answer.", why: "The policy is not in the input. Pressing for an answer yields a guess; a retry cannot find what is absent.", trap: "wrong-error-class" },
-      { id: "C", text: "Add the policy file from `platform-config` to the 64 requests, or hand those files to an engineer.", why: "The information lives in a document that was not provided. Supply it or route the cases to a person, because a plain retry is ineffective here." },
-      { id: "D", text: "Resubmit all 2,100 requests on Sunday with a revised prompt, since a second window still fits.", why: "Pays again for 1,930 good results, and a revised prompt does not shrink a file that exceeds the context limit.", trap: "overbuilt" },
-      { id: "E", text: "Move the audit's start to Sunday 21:00, so that the code it reads is fresher on Monday morning.", why: "Leaves 12 hours before the deadline for a batch that may take 24, and no room at all for a resubmission.", trap: "underbuilt" },
+      { id: "A", text: "Resubmit the 170 by `custom_id`, split into chunks, and the 64 with the `platform-config` policy file added.", why: "Each group is resubmitted with the change that addresses why it failed, and only the failures are paid for again. Saturday 06:00 plus two 24-hour windows still ends before Monday 09:00." },
+      { id: "B", text: "Resubmit the 170 by `custom_id`, split into chunks, and the 64 with an instruction to commit to an answer.", why: "The chunks are right. For the 64, the policy is not in the input, so pressing for an answer yields a guess.", trap: "wrong-error-class" },
+      { id: "C", text: "Resubmit the 170 by `custom_id` as they are, and the 64 with the `platform-config` policy file added.", why: "The policy file is right. The 170 exceeded the context limit, and the same oversized requests will exceed it again.", trap: "wrong-error-class" },
+      { id: "D", text: "Resubmit all 2,100 on Sunday, with the `platform-config` policy file added to every one of the requests.", why: "Pays again for more than 1,800 good results, and makes the oversized requests even larger, so those fail again.", trap: "overbuilt" },
     ],
-    correct: ["A", "C"],
+    correct: "A",
     lesson: "Resubmit failed requests by `custom_id` with a fix for their cause, inside the SLA. Missing information is not a retry problem.",
   },
   {
@@ -480,12 +477,12 @@ export const mock: Question[] = [
     scenario: 5,
     case: "s5-case-b",
     principle: "deterministic",
-    stem: "The rule that automation never changes files under `db/migrations/` has to hold for every future upgrade, whatever a changelog or a failing test suggests to the session. Which control meets that requirement?",
+    stem: "The rule that automation never changes files under `db/migrations/` has to hold for every future upgrade, whatever a changelog or a failing test suggests to the session. An upgrade that breaks the rule must stop, so that a person can look at it. Which control meets both requirements?",
     options: [
       { id: "A", text: "A section in the project CLAUDE.md stating that automated runs must never edit files under `db/migrations/`, and why.", why: "The right place for a convention, and it will usually be followed. \"Never\" needs a control that does not depend on the model complying.", trap: "ask-nicely" },
       { id: "B", text: "A `.claude/rules/` file with `paths: [\"db/migrations/**\"]` that says these files are read-only for automated runs.", why: "Loads exactly when a migration file is in play, and is still an instruction. It lowers the rate; it does not make the edit impossible.", trap: "rarer-not-fixed" },
       { id: "C", text: "A pipeline step after the session that reverts any change under `db/migrations/` and then opens the pull request.", why: "Deterministic, and the migration never ships. But the edit is discarded silently: the rest of the upgrade may depend on it, and nobody is told that the session tried.", trap: "wrong-layer" },
-      { id: "D", text: "A pipeline step after the session that fails the job when the diff includes any path under `db/migrations/`.", why: "A deterministic check outside the model. It does not stop the session from making the edit; it guarantees that a diff touching a migration never reaches a pull request." },
+      { id: "D", text: "A pipeline step after the session that fails the job when the diff includes any path under `db/migrations/`.", why: "A deterministic check outside the model. It does not stop the session from making the edit; it guarantees that a diff touching a migration never reaches a pull request. (A deny rule for edits in that directory would be a good addition in front of it.)" },
     ],
     correct: "D",
     lesson: "A must-never rule gets a programmatic check that fails loudly. CLAUDE.md and path rules only make the violation rarer.",

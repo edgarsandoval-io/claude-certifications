@@ -66,7 +66,7 @@ export const archDay07: DayContent = {
         "**Forced selection**, `{\"type\": \"tool\", \"name\": \"extract_metadata\"}`: the model must call that tool.",
         "Forced selection is how you guarantee an *order*. Force `extract_metadata` on the first request. Then send the follow-up requests without forcing, so the model can use the enrichment tools. The setting applies to one request; the later steps happen in later turns.",
         "Forcing guarantees *that* a tool is called. It does not make the arguments right; that still comes from the description and the schema.",
-        "A note for studying both exams: the Architect guide treats `any` and forced selection as available options. On today's platform the newest models (Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2) reject both with a 400, which is what the Developer path teaches. Answer Architect items the way the guide frames them.",
+        "A note for studying both exams: the Architect guide treats `any` and forced selection as available options. On today's platform several of the newest models, such as Opus 5.5 and Fable 5.2, reject both with a 400, which is what the Developer path teaches. Answer Architect items the way the guide frames them.",
       ],
       examLens: "\"The model sometimes replies in text when it should have called a tool\" → `\"any\"`. \"One specific tool must run before the others\" → forced selection on the first turn, the remaining steps in follow-up turns. A prompt instruction to \"always call the tool first\" is the distractor.",
     },

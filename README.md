@@ -5,7 +5,7 @@ A local study app for two Claude certification exams:
 | Path | Exam | Plan |
 |---|---|---|
 | **Developer** | Claude Certified Developer – Foundations (CCDV-F, guide v1.1) | 17 study days, 3 mock-exam days |
-| **Architect** | Claude Certified Architect – Foundations (CCAR-F, guide v1.1) | 27 days: study days, 3 checkpoints, 3 mock exams |
+| **Architect** | Claude Certified Architect – Foundations (CCAR-F, guide v1.2) | 27 days: study days, 3 checkpoints, 3 mock exams |
 
 About 45 minutes a day. Content is in English. Labs are real TypeScript programs that call the Claude API.
 

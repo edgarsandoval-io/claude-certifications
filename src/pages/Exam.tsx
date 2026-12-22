@@ -71,7 +71,7 @@ export function ExamDay({ day }: { day: number }) {
       )}
       <p className="muted small" style={{ textAlign: "center" }}>
         {isArch
-          ? "Same shape as the real exam: 60 items in 120 minutes, built from 4 scenarios drawn from a bank of 6. Each scenario ends with a case: a longer situation with four questions. Some items ask for two answers. Scaled pass score 720/1000. Aim to clear ~85% here to leave margin."
+          ? "Same shape as the real exam: 60 items in 120 minutes, built from 4 scenarios drawn from a bank of 6. Each scenario here ends with a case: a longer situation with four questions. Every item has one answer. Scaled pass score 720/1000. Aim to clear ~85% here to leave margin."
           : "Same shape as the real exam: 70 items in 120 minutes (60 scored + 10 unscored, not identified), some asking for two answers, scaled pass score 720/1000. Aim to clear ~80% here to leave margin."}
       </p>
     </div>
